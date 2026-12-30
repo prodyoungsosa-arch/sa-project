@@ -43,8 +43,7 @@ html, body {
     cursor: default;
 }
 
-/* fondo de ejemplo: en el juego ponelo transparent */
-body { background: linear-gradient(180deg, #2b3340 0%, #1a1e26 55%, #14161b 100%); }
+body { background: transparent; }
 
 input { font-family: inherit; -webkit-user-select: text; user-select: text; }
 button { font-family: inherit; cursor: pointer; }
@@ -555,12 +554,12 @@ kbd {
 </style>
 </head>
 <body>
-    <div id="app">
+    <div id="app" class="hidden">
         <div class="shade"></div>
 
         <aside class="panel">
             <header class="head">
-                <span class="eyebrow">Brian Lopez</span>
+                <span class="eyebrow" id="owner"></span>
                 <h1>INVENTARIO</h1>
                 <i class="rule"></i>
             </header>
@@ -661,26 +660,27 @@ kbd {
         { slot: BACK, label: 'ESPALDA' }
     ];
 
-    var ITEMS = {
-        3:  { n: 'Porra',               c: 'Arma blanca',   r: 'common',   m: 334,   s: 1, u: 'unidades', d: 'Arma cuerpo a cuerpo. Se lleva en la mano.' },
-        4:  { n: 'Cuchillo',            c: 'Arma blanca',   r: 'common',   m: 335,   s: 1, u: 'unidades', d: 'Arma cuerpo a cuerpo. Se lleva en la mano.' },
-        8:  { n: 'Katana',              c: 'Arma blanca',   r: 'rare',     m: 339,   s: 1, u: 'unidades', d: 'Arma cuerpo a cuerpo. Se lleva en la mano.' },
-        16: { n: 'Granada',             c: 'Explosivo',     r: 'epic',     m: 342,   s: 5, u: 'unidades', d: 'Objeto arrojadizo. Manejalo con cuidado.' },
-        19: { n: 'Colt M1911',          c: 'Arma de fuego', r: 'rare',     m: 346,   s: 1, u: 'balas', w: 1, d: 'Arma de fuego. La cantidad indica las balas cargadas.' },
-        21: { n: 'Desert Eagle',        c: 'Arma de fuego', r: 'rare',     m: 348,   s: 1, u: 'balas', w: 1, d: 'Arma de fuego. La cantidad indica las balas cargadas.' },
-        27: { n: 'AK47',                c: 'Arma de fuego', r: 'epic',     m: 355,   s: 1, u: 'balas', w: 1, d: 'Arma de fuego. La cantidad indica las balas cargadas.' },
-        37: { n: 'Extintor',            c: 'Herramienta',   r: 'common',   m: 366,   s: 1, u: 'unidades', d: 'Herramienta de uso comun.' },
-        43: { n: 'Marihuana',           c: 'Sustancia',     r: 'uncommon',          s: 100, u: 'gramos', d: 'Sustancia ilegal o controlada. La cantidad se mide en unidades.' },
-        50: { n: 'Telefono S10',        c: 'Electronico',   r: 'uncommon', m: 18865, s: 1, u: 'unidades', d: 'Dispositivo electronico.' },
-        53: { n: 'Botiquin',            c: 'Medico',        r: 'rare',     m: 11736, s: 5, u: 'unidades', d: 'Material de primeros auxilios.' },
-        65: { n: 'Cerveza',             c: 'Bebida',        r: 'common',   m: 1544,  s: 6, u: 'unidades', d: 'Bebida. Consumir con moderacion.' },
-        66: { n: 'Chaleco balistico',   c: 'Armadura',      r: 'rare',     m: 19515, s: 1, u: 'unidades', d: 'Proteccion corporal.' },
-        86: { n: 'Mochila',             c: 'Contenedor',    r: 'epic',     m: 3026,  s: 1, u: 'unidades', big: 1, d: 'Objeto grande: se lleva en las manos o en la espalda.' }
-    };
+    // datos de cada objeto: llegan del servidor en inv:state
+    var ITEMS = {};
+
+    // [id, cantidad, nombre, modelo, tipo, max, vestible, divisible, esArma]
+    function register(r) {
+        var id = r[0], c = 'Objeto', q = 'common', u = 'unidades';
+        if (id >= 1 && id <= 18) { c = 'Arma blanca'; }
+        if (id >= 16 && id <= 18) { c = 'Explosivo'; q = 'epic'; }
+        if (id >= 19 && id <= 35) { c = 'Arma de fuego'; q = 'rare'; u = 'balas'; }
+        if (id >= 56 && id <= 64) { c = 'Municion'; q = 'uncommon'; }
+        if ((id >= 43 && id <= 48) || (id >= 68 && id <= 85)) { c = 'Sustancia'; q = 'uncommon'; u = id <= 46 ? 'gramos' : u; }
+        if (id === 53) { c = 'Medico'; q = 'rare'; }
+        if (id === 65 || id === 67) { c = 'Bebida'; }
+        if (id === 66) { c = 'Armadura'; q = 'rare'; u = 'puntos'; }
+        ITEMS[id] = { n: r[2], m: r[3], c: c, r: q, u: u, big: r[4] !== 1, s: r[5], wear: !!r[6], split: !!r[7], w: !!r[8],
+                      use: id === 49 || id === 53 || id === 65 || id === 66, d: c + '.' };
+    }
 
     var S = [];                       // contenido de cada slot: { id, n } o null
     for (var k = 0; k < TOTAL; k++) S.push(null);
-    var sel = -1, open = true, search = '', money = 125430, drag = null, shownAt = Date.now();
+    var sel = -1, open = false, search = '', money = 0, drag = null, shownAt = Date.now();
 
     /* ---------- helpers ---------- */
     function $(q) { return document.querySelector(q); }
@@ -688,9 +688,15 @@ kbd {
     function def(id) { return ITEMS[id] || { n: 'Objeto #' + id, c: 'Varios', r: 'common', s: 1, u: 'unidades', d: 'Objeto desconocido.' }; }
     function slotEls(i) { return $$('.slot[data-slot="' + i + '"]'); }
     function slotOf(el) { var s = el && el.closest ? el.closest('.slot') : null; return s ? +s.getAttribute('data-slot') : -1; }
-    function canPlace(to, id) { return to !== BACK && (to >= RH || !def(id).big); }
+    function canPlace(to, id) { var d = def(id); return to === BACK ? d.wear : (to >= RH || !d.big); }
     function freeBag() { for (var i = 0; i < BAG; i++) if (!S[i]) return i; return -1; }
-    function useLabel(i) { return i < BAG ? 'SACAR' : i === BACK ? 'QUITAR' : 'GUARDAR'; }
+    function useLabel(i) { return S[i] && i !== BACK && def(S[i].id).use ? 'USAR' : i < BAG ? 'SACAR' : i === BACK ? 'QUITAR' : 'GUARDAR'; }
+    // en el juego habla con el servidor; en un navegador solo lo muestra en consola
+    function send(ev) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        if (window.cef && window.cef.emit) window.cef.emit.apply(window.cef, [ev].concat(args));
+        else console.log(ev, args);
+    }
 
     function icon(id) {
         var d = def(id);
@@ -711,32 +717,6 @@ kbd {
         $('#toasts').appendChild(el);
         setTimeout(function () { el.classList.add('out'); }, 2200);
         setTimeout(function () { el.remove(); }, 2600);
-    }
-
-    /* ---------- mover (reglas de colocacion) ---------- */
-    function move(a, b, amt) {
-        if (a === b || a === BACK || b === BACK || !S[a]) return false;
-        var s = S[a], d = def(s.id), t = S[b], split = d.s > 1 && !d.w;
-        if (!amt || amt > s.n) amt = s.n;
-        if (!canPlace(b, s.id)) return false;
-
-        if (!t) {                                   // slot vacio
-            if (split && amt > d.s) amt = d.s;
-            S[b] = { id: s.id, n: amt };
-            s.n -= amt;
-        } else if (t.id === s.id && split) {        // apilar
-            var room = d.s - t.n;
-            if (room <= 0) return false;
-            amt = Math.min(amt, room);
-            t.n += amt;
-            s.n -= amt;
-        } else {                                    // intercambiar
-            if (amt !== s.n || !canPlace(a, t.id)) return false;
-            S[a] = t; S[b] = s;
-            return true;
-        }
-        if (s.n <= 0) S[a] = null;
-        return true;
     }
 
     /* ---------- render ---------- */
@@ -802,47 +782,16 @@ kbd {
 
     /* ---------- acciones ---------- */
     function doMove(a, b, amt) {
-        if (a === b) return;
-        var before = sel;
-        if (!move(a, b, amt)) {
-            slotEls(b).forEach(function (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); });
-            toast('No puedes mover eso ahi', 2);
-            return;
-        }
-        if (before === a) sel = S[a] ? a : b;
+        if (a === b || !S[a]) return;
+        send('inv:move', a, b, amt | 0);        // 0 = todo
+        sel = -1;
         renderAll();
     }
-
-    // USAR: del bolsillo a una mano, de la mano al bolsillo
-    function use(i) {
-        var s = S[i];
-        if (!s) return;
-        if (i === BACK) { toast('No puedes quitar la espalda', 2); return; }
-        if (i < BAG) {
-            var hand = !S[RH] ? RH : !S[LH] ? LH : -1;
-            if (hand < 0) { toast('Tienes las manos ocupadas', 2); return; }
-            doMove(i, hand, s.n);
-        } else {
-            var f = freeBag();
-            if (f < 0 || def(s.id).big) { toast('No hay lugar en los bolsillos', 2); return; }
-            doMove(i, f, s.n);
-        }
-    }
-
-    function remove(i, amt, verb) {
-        var s = S[i];
-        if (!s) return;
-        amt = Math.max(1, Math.min(s.n, amt));
-        toast(verb + ' ' + amt + 'x ' + def(s.id).n, 1);
-        s.n -= amt;
-        if (s.n <= 0) S[i] = null;
-        renderAll();
-    }
-
-    function drop(i, amt) { remove(i, amt, 'Tiraste'); }
-    function give(i, amt) {
+    function use(i)        { if (S[i]) send('inv:use', i); }
+    function drop(i, amt)  { if (S[i]) send('inv:drop', i, amt | 0); }
+    function give(i, amt)  {
         if (i !== RH) { toast('Pasa el objeto a la mano derecha para poder darlo', 2); return; }
-        remove(i, amt, 'Diste');
+        if (S[i]) send('inv:give', amt | 0);
     }
 
     /* ---------- tooltip ---------- */
@@ -895,7 +844,8 @@ kbd {
         add('Tirar', function () { drop(i, getQty()); }, 'dng');
         if (i < BAG && !S[RH]) add('A mano derecha', function () { doMove(i, RH, getQty()); });
         if (i < BAG && !S[LH]) add('A mano izquierda', function () { doMove(i, LH, getQty()); });
-        if (i >= RH && i !== BACK && freeBag() >= 0 && !def(s.id).big) add('A bolsillo', function () { doMove(i, freeBag(), getQty()); });
+        if (i !== BACK && !S[BACK] && def(s.id).wear) add('A la espalda', function () { doMove(i, BACK, 0); });
+        if (i >= RH && freeBag() >= 0 && !def(s.id).big) add('A bolsillo', function () { doMove(i, freeBag(), getQty()); });
         ctx.className = 'ctx show';
         place(ctx, x, y, 6);
     }
@@ -980,28 +930,30 @@ kbd {
         $('#app').classList.toggle('hidden', !v);
     }
 
+    function close() { setOpen(false); send('inv:close'); }
+
     // clic en la zona vacia (fuera del cajon) = cerrar
     $('#app').addEventListener('mousedown', function (e) {
-        if (e.button === 0 && (e.target === this || e.target.classList.contains('shade'))) setOpen(false);
+        if (e.button === 0 && (e.target === this || e.target.classList.contains('shade'))) close();
     });
-    $('#btnClose').onclick = function () { setOpen(false); };
+    $('#btnClose').onclick = close;
 
     /* ---------- teclado ---------- */
     window.addEventListener('keydown', function (e) {
         if (e.repeat) return;
         var k = e.key, typing = e.target.tagName === 'INPUT';
 
-        if (!open) { if ((k === 'i' || k === 'I') && !typing) setOpen(true); return; }
+        if (!open) return;
 
         if (k === 'Escape') {
             if (typing && e.target.id === 'search' && e.target.value) { e.target.value = ''; search = ''; renderAll(); return; }
             e.preventDefault();
-            if (ctxOpen()) closeCtx(); else setOpen(false);
+            if (ctxOpen()) closeCtx(); else close();
             return;
         }
         if (typing) return;
-        if (k === 'Backspace') { e.preventDefault(); setOpen(false); return; }
-        if (k === 'i' || k === 'I') { e.preventDefault(); if (Date.now() - shownAt > 400) setOpen(false); return; }
+        if (k === 'Backspace') { e.preventDefault(); close(); return; }
+        if (k === 'i' || k === 'I') { e.preventDefault(); if (Date.now() - shownAt > 400) close(); return; }
         if (k >= '1' && k <= '9') { e.preventDefault(); if (S[k - 1]) use(k - 1); }
     }, true);
 
@@ -1015,12 +967,34 @@ kbd {
     $('#qty').onchange    = function () { setQty(getQty()); };
     $('#search').oninput  = function (e) { search = e.target.value.trim().toLowerCase(); renderAll(); };
 
-    /* ---------- inicio (contenido de ejemplo) ---------- */
-    [[0, 19, 30], [1, 4, 1], [2, 16, 5], [3, 53, 2], [4, 65, 4], [5, 50, 1], [6, 66, 1], [7, 43, 25],
-     [RH, 21, 14], [LH, 3, 1], [BACK, 86, 1]].forEach(function (x) { S[x[0]] = { id: x[1], n: x[2] }; });
+    /* ---------- conexion con el juego ---------- */
+    function apply(json) {
+        var st;
+        try { st = JSON.parse(json); } catch (e) { toast('Error al leer el inventario', 2); return; }
+        money = st.mo;
+        $('#owner').textContent = String(st.nm).replace(/_/g, ' ');
+        for (var i = 0; i < TOTAL; i++) {
+            var r = st.s[i];
+            if (r && r.length) { register(r); S[i] = { id: r[0], n: r[1] }; } else S[i] = null;
+        }
+        drag = null; endDrag(); closeCtx(); hideTip();
+        if (sel >= 0 && !S[sel]) sel = -1;
+        renderAll();
+    }
 
     build();
     renderAll();
+
+    // window.cef puede aparecer unos ms despues de cargar la pagina
+    var tries = 0;
+    (function connect() {
+        if (window.cef && window.cef.on) {
+            window.cef.on('inv:open', function (json) { apply(json); setOpen(true); });
+            window.cef.on('inv:state', apply);
+            window.cef.on('inv:toast', toast);
+            send('inv:ready');
+        } else if (++tries < 100) setTimeout(connect, 50);
+    })();
 })();
 </script>
 </body>

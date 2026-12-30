@@ -104,7 +104,7 @@ stock Char_InvColumns(szOut[], iSize)
 		format(szPart, sizeof szPart, ", `Pocket_%d`, `Pocket_Amount_%d`", p, p);
 		strcat(szOut, szPart, iSize);
 	}
-	strcat(szOut, ", `right_hand`, `right_hand_amount`, `left_hand`, `left_hand_amount`", iSize);
+	strcat(szOut, ", `right_hand`, `right_hand_amount`, `left_hand`, `left_hand_amount`, `back`, `back_amount`", iSize);
 	return 1;
 }
 
@@ -138,6 +138,13 @@ stock Char_LoadInventory(playerid, iSlot)
 	cache_get_value_name_int(0, "left_hand_amount", iAmount);
 	g_rgeCharacterData[playerid][iSlot][CHARACTER_iLeftHand] = iItem;
 	g_rgeCharacterData[playerid][iSlot][CHARACTER_iLeftHandAmount] = iAmount;
+
+	iItem = 0;
+	iAmount = 0;
+	cache_get_value_name_int(0, "back", iItem);
+	cache_get_value_name_int(0, "back_amount", iAmount);
+	g_rgeCharacterData[playerid][iSlot][CHARACTER_iBack] = iItem;
+	g_rgeCharacterData[playerid][iSlot][CHARACTER_iBackAmount] = iAmount;
 	return 1;
 }
 

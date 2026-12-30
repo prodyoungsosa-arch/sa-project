@@ -2,14 +2,14 @@
     "files": {
         "index.html": {
             "encrypted": true,
-            "modified": 13439682502,
-            "size": 37204
+            "modified": 13443075536,
+            "size": 35146
         }
     },
     "pak": {
-        "hash": "2d68a2fbc2c1cd1de5b2666c25d3af291d0eab91892ca1e8c495666ca95f3baa",
+        "hash": "61ae54cf33cb65632f85f2d85b2b9e17bee03279cf75af2e2c3284028902e40c",
         "path": "inventory.pak",
-        "size": 37372
+        "size": 35308
     },
     "version": 2
 }

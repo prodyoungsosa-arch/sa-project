@@ -112,49 +112,8 @@ stock PonerObjeto(iPlayerID, iPlace, iItemID)
 		}
 		case 3: //espalda
 		{
-			if (CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackOffX] != 0.0)
-			{
-				if (CHAR_ACTIVE(iPlayerID)[CHARACTER_iBackBone] == 0) CHAR_ACTIVE(iPlayerID)[CHARACTER_iBackBone] = 1;
-				if (CHAR_ACTIVE(iPlayerID)[CHARACTER_iBack] == 86) SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.129999, -0.067001, -0.011002, 0.000000, -2.699996, 0.000000, 1.000000, 1.000000, 1.000000); //mochila
-				else SetPlayerAttachedObject(iPlayerID, 9, iModelID, CHAR_ACTIVE(iPlayerID)[CHARACTER_iBackBone], CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackOffX], CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackOffY], CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackOffZ],
-				CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackRotX], CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackRotY], CHAR_ACTIVE(iPlayerID)[CHARACTER_fBackRotZ], 1.000000, 1.000000, 1.000000);
-			}
-			else
-			{
-				switch (iItemID)
-				{
-					case 2,3: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 5,6,7,8: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 9: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.2349, -0.1289, 0.0000, -166.7000, 0.0000, 0.0000, 1.000000, 1.000000, 1.000000);
-					case 10: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 11: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 12: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 13: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 14: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 15: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.1061, -0.1544, -0.0411, 0.0000, 60.0000, 60.0000, 1.000000, 1.000000, 1.000000);
-					case 22: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.220000, -0.135998, 0.113000, -1.900013, 161.699951, 8.599991, 1.000000, 1.000000, 1.000000); //escopeta
-					case 23: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.345999, -0.151998, 0.166000, -1.900013, 161.699951, 8.599991, 1.000000, 1.000000, 1.000000); //recortada
-					case 24: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.345999, -0.151998, 0.166000, -1.900013, 161.699951, 8.599991, 1.000000, 1.000000, 1.000000); //escopeta combate
-					case 26: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.205000, -0.136998, 0.156000, -1.500012, 152.599945, 5.399990, 1.000000, 1.000000, 1.000000); //MP5K
-					case 27: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.251000, -0.130998, 0.135999, -1.500012, 152.599945, 5.399990, 1.000000, 1.000000, 1.000000); //AK47
-					case 28: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.251000, -0.130998, 0.135999, -1.500012, 152.599945, 5.399990, 1.000000, 1.000000, 1.000000); //M4
-					case 30: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.017999, -0.133999, 0.000000, 11.899997, 32.799995, 9.599994, 1.000000, 1.000000, 1.000000); //rifle de caza
-					case 31: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.018000, -0.133999, 0.000000, 11.899998, 32.799995, 9.599995, 1.000000, 1.000000, 1.000000); //rifle de francotirador
-					case 32: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.019999, -0.155000, 0.068000, 15.799981, 164.600006, -3.100142, 1.000000, 1.000000, 1.000000); //cohete
-					case 33: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.195999, -0.142000, -0.129000, -1.799999, 18.200000, 0.000000, 1.000000, 1.000000, 1.000000); //RPG
-					case 34: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.363999, -0.155000, 0.083000, 15.799981, 164.600006, -3.100142, 1.000000, 1.000000, 1.000000); //lanzallamas
-					case 35: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.289000, -0.114999, -0.048000, 0.000000, 0.000000, 0.000000, 1.000000, 1.000000, 1.000000); //minigun
-					case 37: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.439999, -0.114999, 0.157000, -27.400011, 134.299942, -2.600011, 1.000000, 1.000000, 1.000000); //extintor
-					case 39: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.087999, -0.114999, 0.000000, 11.899997, 86.899993, -18.700014, 1.000000, 1.000000, 1.000000); //paracaidas
-					case 40: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.220000, -0.135998, 0.113000, -1.900013, 161.699951, 8.599991, 1.000000, 1.000000, 1.000000); //escopetita
-					case 86: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, -0.129999, -0.067001, -0.011002, 0.000000, -2.699996, 0.000000, 1.000000, 1.000000, 1.000000); //mochila
-					default: SetPlayerAttachedObject(iPlayerID, 9, iModelID, 1, 0.000000, 0.231000, 0.000000, 10.899998, 0.000000, 175.900009, 1.000000, 1.000000, 1.000000);
-				}
-				CHAR_ACTIVE(iPlayerID)[CHARACTER_iBackBone] = 1;
-				EditAttachedObject(iPlayerID, 9);
-				EditandoObjetoJ[iPlayerID] = 2;
-				SendClientMessage(iPlayerID, -1, "Manten presionado {3E62F4}~k~~PED_SPRINT~{FFFFFF} para cambiar la posiciÃ³n de la cÃ¡mara.");
-			}
+			if (iItemID == 86) SetPlayerAttachedObject(iPlayerID, INV_ATTACH_BACK, iModelID, 1, -0.129999, -0.067001, -0.011002, 0.000000, -2.699996, 0.000000);
+			else SetPlayerAttachedObject(iPlayerID, INV_ATTACH_BACK, iModelID, 1, 0.000000, -0.170000, 0.000000, 0.000000, 45.000000, 0.000000);
 		}
 	}
 	return 1;
@@ -291,267 +250,6 @@ stock GetNameObjeto(modelo)
 	return ex_name;
 }
 
-slot_inv(id_objeto, cantidad)
-{
-	static mensaje[128];
-	switch (id_objeto)
-	{
-		case 19..31: format(mensaje, sizeof mensaje, "%s ({7b7dfe}%d balas{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 40: format(mensaje, sizeof mensaje, "%s ({7b7dfe}%d cargas{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 41: format(mensaje, sizeof mensaje, "%s ({7b7dfe}%d usos{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 43..46: format(mensaje, sizeof mensaje, "%s ({7b7dfe}%d gramos{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 47,48,49: format(mensaje, sizeof mensaje, "%s ({7b7dfe}%d usos{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 55: format(mensaje, sizeof mensaje, "%s ({7b7dfe}ID %d{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		default:
-		{
-		    if (cantidad >= 2) format(mensaje, sizeof mensaje, "%s ({7b7dfe}%d unidades{FFFFFF})", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		    else format(mensaje, sizeof mensaje, "%s", g_rgeInventoryData[id_objeto][g_szItemName]);
-		}
-	}
-	return mensaje;
-}
-
-slot_objeto(id_objeto, cantidad)
-{
-	static mensaje[128];
-	switch (id_objeto)
-	{
-		case 19..31: format(mensaje, sizeof mensaje, "%s {7b7dfe}(%d balas)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 40: format(mensaje, sizeof mensaje, "%s {7b7dfe}(%d cargas)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 41: format(mensaje, sizeof mensaje, "%s {7b7dfe}(%d usos)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 43..46: format(mensaje, sizeof mensaje, "%s {7b7dfe}(%d gramos)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 47,48,49: format(mensaje, sizeof mensaje, "%s {7b7dfe}(%d usos)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		case 55: format(mensaje, sizeof mensaje, "%s {7b7dfe}(ID %d)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		default:
-		{
-		    if (cantidad >= 2) format(mensaje, sizeof mensaje, "%s {7b7dfe}(%d unidades)", g_rgeInventoryData[id_objeto][g_szItemName], cantidad);
-		    else format(mensaje, sizeof mensaje, "%s", g_rgeInventoryData[id_objeto][g_szItemName]);
-		}
-	}
-	return mensaje;
-}
-
-sacar_inventario(playerid, id)
-{
-	new query[1000];
-	if (!Inv_HasChar(playerid)) return 0;
-	new Bol = CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id], Cant = CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id];
-	if(Bol == 0) return SendClientMessage(playerid, -1, "No tienes nada en ese slot.");
-	if(CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] == 0)
-	{
-	    if(CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] == 0)
-		{
-			if(g_rgeInventoryData[Bol][g_iWeaponID] > 0)
-			{
-				new arma = g_rgeInventoryData[Bol][g_iWeaponID], municion = Cant;
-				if(municion > 0) { GivePlayerWeapon(playerid, WEAPON:arma, municion); }
-			}
-			CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] = Bol;
-			CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount] = Cant;
-			PonerObjeto(playerid, 1, Bol);
-			CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id] = 0;
-			CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id] = 0;
-            new str[128];
-            format(str, sizeof str, "Coges tu %s en mano derecha.", g_rgeInventoryData[Bol][g_szItemName]);
-			SendClientMessage(playerid, 0x828BFDFF, str);
-			mysql_format(db_samp, query, sizeof query, "UPDATE characters SET Pocket_%d = '%d', Pocket_Amount_%d = '%d', right_hand = '%d', right_hand_amount = '%d' WHERE ID = '%d'", id+1, CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id], id+1, CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id], CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-			mysql_tquery(db_samp, query);
-			return 1;
-		}
-		else
-		{
-		    new x_bol = CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], x_cant = CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount];
-		    if(g_rgeInventoryData[x_bol][g_iWeaponID] > 0)
-			{
-				//if(IntentoChitearBalas(playerid)) return 1;
-				x_cant = CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount];
-				RemovePlayerWeapon(playerid, WEAPON:g_rgeInventoryData[x_bol][g_iWeaponID]);
-			}
-			CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] = x_bol;
-			CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount] = x_cant;
-			PonerObjeto(playerid, 2, x_bol);
-			if(g_rgeInventoryData[Bol][g_iWeaponID] > 0)
-			{
-				new arma = g_rgeInventoryData[Bol][g_iWeaponID], municion = Cant;
-				if(municion > 0) { GivePlayerWeapon(playerid, WEAPON:arma, municion); }
-			}
-			CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] = Bol;
-			CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount] = Cant;
-			PonerObjeto(playerid, 1, Bol);
-			CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id] = 0;
-			CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id] = 0;
-            new str[256];
-            format(str, sizeof str, "Coges tu %s en mano derecha, se pasó tu %s a la otra mano.", g_rgeInventoryData[Bol][g_szItemName], g_rgeInventoryData[x_bol][g_szItemName]);
-			SendClientMessage(playerid, 0x828BFDFF, str);
-			mysql_format(db_samp, query, sizeof query, "UPDATE characters SET Pocket_%d = '%d', Pocket_Amount_%d = '%d', right_hand = '%d', right_hand_amount = '%d', left_hand = '%d', left_hand_amount = '%d' WHERE ID = '%d'",
-			id+1, CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id], id+1, CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id], CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand], CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-			mysql_tquery(db_samp, query);
-			return 1;
-		}
-	}
-	else if(CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] == 0)
-	{
-		if(g_rgeInventoryData[Bol][g_iWeaponID] > 0)
-		{
-			new arma = g_rgeInventoryData[Bol][g_iWeaponID], municion = Cant;
-			if(municion > 0) { GivePlayerWeapon(playerid, WEAPON:arma, municion); }
-		}
-		CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] = Bol;
-		CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount] = Cant;
-		PonerObjeto(playerid, 1, Bol);
-		CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id] = 0;
-		CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id] = 0;
-        new str[128];
-        format(str, sizeof str, "Coges tu %s en mano derecha.", g_rgeInventoryData[Bol][g_szItemName]);
-		SendClientMessage(playerid, 0x828BFDFF, str);
-		mysql_format(db_samp, query, sizeof query, "UPDATE characters SET Pocket_%d = '%d', Pocket_Amount_%d = '%d', right_hand = '%d', right_hand_amount = '%d' WHERE ID = '%d'", id+1, CHAR_ACTIVE(playerid)[CHARACTER_iPockets][id], id+1, CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][id], CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-		mysql_tquery(db_samp, query);
-		return 1;
-	}
-	//ActualizarManos(playerid, 1);
-	SendClientMessage(playerid, -1, "Posees ambas manos ocupadas, guarda o arroja lo que llevas.");
-	return 1;
-}
-
-guardar_inventario(playerid, mano)
-{
-	new query[512];
-	if (!Inv_HasChar(playerid)) return 0;
-	if (GetPVarInt(playerid, "EstaCrack") == 1) return SendClientMessage(playerid, -1, "No puedes usar este comando mientras estás herido.");
-	if (mano == 1)
-	{
-		if (CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] == 0) return SendClientMessage(playerid, -1, "No tienes un objeto en tu mano derecha.");
-		new Mano = CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], Cant = CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount], BolsilloLibre = 0;
-		if (g_rgeInventoryData[Mano][g_iStorageType] == 2 || g_rgeInventoryData[Mano][g_iStorageType] == 3)
-		{
-			//if (IsObjectWearable(Mano)) //pc_cmd_espalda(playerid);
-			SendClientMessage(playerid, -1, "Este objeto es demasiado grande para guardar en el inventario o colocarse en espalda.");
-			return 1;
-		}
-		Loop(x, CHARACTER_MAX_POCKETS, 0) if (CHAR_ACTIVE(playerid)[CHARACTER_iPockets][x] == 0)
-		{
-			CHAR_ACTIVE(playerid)[CHARACTER_iPockets][x] = Mano;
-			CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][x] = Cant;
-			RemovePlayerAttachedObject(playerid, 7);
-			ResetPlayerWeapons(playerid);
-			CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] = 0;
-			CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount] = 0;
-			SendClientMessageEx(playerid, 0x828BFDFF, "Guardas tu %s.", g_rgeInventoryData[Mano][g_szItemName]);
-			BolsilloLibre = 1;
-			mysql_format(db_samp, query, sizeof query, "UPDATE characters SET Pocket_%d = '%d', Pocket_Amount_%d = '%d', right_hand = '%d', right_hand_amount = '%d' WHERE ID = '%d'", x+1, CHAR_ACTIVE(playerid)[CHARACTER_iPockets][x], x+1, CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][x], CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-			mysql_tquery(db_samp, query);
-			return 1;
-		}
-		if (BolsilloLibre == 0) return SendClientMessage(playerid, -1, "No tienes espacio en tus bolsillos.");
-	}
-	else if (mano == 2)
-	{
-		if (CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] == 0) return SendClientMessage(playerid, -1, "No tienes un objeto en tu mano izquierda.");
-		new Mano = CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand], Cant = CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount], BolsilloLibre = 0;
-		if (g_rgeInventoryData[Mano][g_iStorageType] == 2 || g_rgeInventoryData[Mano][g_iStorageType] == 3)
-		{
-			//if (IsObjectWearable(Mano)) //pc_cmd_espalda(playerid);
-			SendClientMessage(playerid, -1, "Este objeto es demasiado grande para guardar en el inventario o colocarse en espalda.");
-			return 1;
-		}
-		Loop(x, CHARACTER_MAX_POCKETS, 0) if (CHAR_ACTIVE(playerid)[CHARACTER_iPockets][x] == 0)
-		{
-			CHAR_ACTIVE(playerid)[CHARACTER_iPockets][x] = Mano;
-			CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][x] = Cant;
-			RemovePlayerAttachedObject(playerid, 8);
-			CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] = 0;
-			CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount] = 0;
-			SendClientMessageEx(playerid, 0x828BFDFF, "Guardas tu %s.", g_rgeInventoryData[Mano][g_szItemName]);
-			BolsilloLibre = 1;
-			mysql_format(db_samp, query, sizeof query, "UPDATE characters SET Pocket_%d = '%d', Pocket_Amount_%d = '%d', left_hand = '%d', left_hand_amount = '%d' WHERE ID = '%d'", x+1, CHAR_ACTIVE(playerid)[CHARACTER_iPockets][x], x+1, CHAR_ACTIVE(playerid)[CHARACTER_iPocketsAmount][x], CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand], CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-			mysql_tquery(db_samp, query);
-			return 1;
-		}
-		if (BolsilloLibre == 0) return SendClientMessage(playerid, -1, "No tienes espacio en tus bolsillos.");
-	}
-	return 1;
-}
-
-recoger_objeto(playerid, id)
-{
-	if (!Inv_HasChar(playerid)) return 0;
-	new ObjetoExiste = 0;
-	if (id == -1)
-	{
-		Loop(x, MAX_OBJECTS_FLOOR, 0) if (IsPlayerInRangeOfPoint(playerid, 2.0, g_rgeGroundItemData[x][g_fDropPosX], g_rgeGroundItemData[x][g_fDropPosY], g_rgeGroundItemData[x][g_fDropPosZ]))
-		{
-			if (GetPlayerVirtualWorld(playerid) == g_rgeGroundItemData[x][g_iDropVirtualWorld] && GetPlayerInterior(playerid) == g_rgeGroundItemData[x][g_iDropInterior])
-			{
-				if (g_rgeGroundItemData[x][g_iDropItemID] != 0) { id = x; ObjetoExiste = 1; }
-				break;
-			}
-		}
-	}
-	else
-	{
-		if (IsPlayerInRangeOfPoint(playerid, 2.0, g_rgeGroundItemData[id][g_fDropPosX], g_rgeGroundItemData[id][g_fDropPosY], g_rgeGroundItemData[id][g_fDropPosZ]))
-		{
-			if (GetPlayerVirtualWorld(playerid) == g_rgeGroundItemData[id][g_iDropVirtualWorld] && GetPlayerInterior(playerid) == g_rgeGroundItemData[id][g_iDropInterior])
-			{
-				if (g_rgeGroundItemData[id][g_iDropItemID] != 0) ObjetoExiste = 1;
-			}
-		}
-	}
-	if (ObjetoExiste == 0) return 1;
-	new string[256], objeto = g_rgeGroundItemData[id][g_iDropItemID];
-	new weaponid = g_rgeInventoryData[objeto][g_iWeaponID];
-	if (CHAR_ACTIVE(playerid)[CHARACTER_iHoursOn] < 2)
-	{
-		if (weaponid >= 22 && weaponid <= 34)
-		{
-			SendClientMessage(playerid, -1, "Necesitas tener almenos 2 horas de juego para tomar este tipo de arma.");
-			return 1;
-		}
-	}
-	if (!Inv_HandsFree(playerid)) return SendClientMessage(playerid, -1, "Tienes las dos manos ocupadas. Guarda algo antes de recoger.");
-	if (IsValidDynamicObject(g_rgeGroundObjects[id])) DestroyDynamicObject(g_rgeGroundObjects[id]);
-	g_rgeGroundObjects[id] = 0;
-	if (IsValidDynamic3DTextLabel(g_rgeGroundItemData[id][g_tdDropLabel]))
-	{
-		DestroyDynamic3DTextLabel(g_rgeGroundItemData[id][g_tdDropLabel]);
-		g_rgeGroundItemData[id][g_tdDropLabel] = Text3D:INVALID_3DTEXT_ID;
-	}
-	g_rgeGroundItemData[id][g_tdDropLabel] = Text3D:INVALID_3DTEXT_ID;
-	if (CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] == 0)
-	{
-		CHAR_ACTIVE(playerid)[CHARACTER_iRightHand] = objeto, CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount] = g_rgeGroundItemData[id][g_iDropAmount];
-		if (g_rgeInventoryData[objeto][g_iWeaponID] > 0 && g_rgeGroundItemData[id][g_iDropAmount] > 0) { GivePlayerWeapon(playerid, g_rgeInventoryData[objeto][g_iWeaponID], g_rgeGroundItemData[id][g_iDropAmount]); }
-		PonerObjeto(playerid, 1, objeto);
-		mysql_format(db_samp, string, sizeof string, "UPDATE characters SET right_hand = '%d', right_hand_amount = '%d' WHERE ID = '%d'", CHAR_ACTIVE(playerid)[CHARACTER_iRightHand], CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-		mysql_tquery(db_samp, string);
-	}
-	else if (CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] == 0)
-	{
-		CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] = objeto, CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount] = g_rgeGroundItemData[id][g_iDropAmount];
-		PonerObjeto(playerid, 2, objeto);
-		mysql_format(db_samp, string, sizeof string, "UPDATE characters SET left_hand = '%d', left_hand_amount = '%d' WHERE ID = '%d'", CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand], CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
-		mysql_tquery(db_samp, string);
-	}
-	format(string, sizeof string, "recoge %s del suelo.", g_rgeInventoryData[objeto][g_szItemName]);
-	rol_ame(playerid, string);
-	g_rgeGroundItemData[id][g_fDropPosX] = 0.0;
-	g_rgeGroundItemData[id][g_fDropPosY] = 0.0;
-	g_rgeGroundItemData[id][g_fDropPosZ] = 0.0;
-	g_rgeGroundItemData[id][g_iDropItemID] = 0;
-	g_rgeGroundItemData[id][g_iDropAmount] = 0;
-	KillTimer(g_rgeGroundTimers[id]);
-	Streamer_Update(playerid);
-	return 1;
-}
-
-// =====================================================================
-//  INVENTARIO CEF  -  pegar AL FINAL de functions.inc (despues de recoger_objeto)
-//  Slots: 0..INV_POCKETS-1 bolsillos | INV_SLOT_RHAND | INV_SLOT_LHAND | INV_SLOT_BACK (valores en header.inc)
-// =====================================================================
-
-// ---------------------------------------------------------------------
-//  ACCESO A SLOTS
-// ---------------------------------------------------------------------
 stock Inv_GetSlot(playerid, slot, &item, &amount)
 {
 	item = 0;
@@ -575,7 +273,8 @@ stock Inv_GetSlot(playerid, slot, &item, &amount)
 	else if (slot == INV_SLOT_BACK)
 	{
 		item = CHAR_ACTIVE(playerid)[CHARACTER_iBack];
-		amount = (item != 0) ? 1 : 0;
+		amount = CHAR_ACTIVE(playerid)[CHARACTER_iBackAmount];
+		if (item != 0 && amount <= 0) amount = 1;
 	}
 	else return 0;
 
@@ -583,7 +282,6 @@ stock Inv_GetSlot(playerid, slot, &item, &amount)
 	return 1;
 }
 
-// la espalda no se escribe desde aca (la maneja tu comando /espalda)
 stock Inv_SetSlot(playerid, slot, item, amount)
 {
 	if (!Inv_HasChar(playerid)) return 0;
@@ -602,6 +300,11 @@ stock Inv_SetSlot(playerid, slot, item, amount)
 	{
 		CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand] = item;
 		CHAR_ACTIVE(playerid)[CHARACTER_iLeftHandAmount] = amount;
+	}
+	else if (slot == INV_SLOT_BACK)
+	{
+		CHAR_ACTIVE(playerid)[CHARACTER_iBack] = item;
+		CHAR_ACTIVE(playerid)[CHARACTER_iBackAmount] = amount;
 	}
 	else return 0;
 	return 1;
@@ -656,13 +359,19 @@ stock Inv_ApplyHand(playerid, slot)
 		RemovePlayerAttachedObject(playerid, 8);
 		if (item != 0) PonerObjeto(playerid, 2, item);
 	}
+	else if (slot == INV_SLOT_BACK)
+	{
+		Inv_GetSlot(playerid, slot, item, amount);
+		RemovePlayerAttachedObject(playerid, INV_ATTACH_BACK);
+		if (item != 0) PonerObjeto(playerid, 3, item);
+	}
 	return 1;
 }
 
 // despues de cambiar un slot: efectos de mano + base de datos
 stock Inv_AfterChange(playerid, slot)
 {
-	if (slot == INV_SLOT_RHAND || slot == INV_SLOT_LHAND) Inv_ApplyHand(playerid, slot);
+	if (slot >= INV_POCKETS) Inv_ApplyHand(playerid, slot);
 	Inv_Save(playerid, slot);
 	return 1;
 }
@@ -691,7 +400,8 @@ stock bool:Inv_CanUse(playerid)
 {
 	if (!Inv_HasChar(playerid)) return false;
 	if (GetPVarInt(playerid, "EstaCrack") == 1) return false;
-	return true;
+	new PLAYER_STATE:state_ = GetPlayerState(playerid);
+	return (state_ == PLAYER_STATE_ONFOOT || state_ == PLAYER_STATE_DRIVER || state_ == PLAYER_STATE_PASSENGER);
 }
 
 // ---------------------------------------------------------------------
@@ -733,7 +443,7 @@ stock Inv_BuildState(playerid, out[], size)
 stock Inv_Refresh(playerid)
 {
 	if (!IsPlayerConnected(playerid) || !g_InvOpen[playerid]) return 0;
-	new json[2048];
+	static json[2048];
 	Inv_BuildState(playerid, json, sizeof json);
 	CEF_EmitEvent(playerid, INV_BROWSER_ID, "inv:state", CEF_STR(json));
 	return 1;
@@ -757,7 +467,7 @@ stock Inv_Open(playerid)
 	if (!Inv_CanUse(playerid)) return 0;
 	if (!g_InvCreated[playerid]) return SendClientMessage(playerid, -1, "El inventario todavia se esta cargando.");
 
-	new json[2048];
+	static json[2048];
 	Inv_BuildState(playerid, json, sizeof json);
 	g_InvOpen[playerid] = true;
 	CEF_SetBrowserVisible(playerid, INV_BROWSER_ID, true);
@@ -788,14 +498,68 @@ stock Inv_Toggle(playerid)
 // ---------------------------------------------------------------------
 //  ACCIONES (todas validadas en el servidor)
 // ---------------------------------------------------------------------
-// doble clic / boton USAR: reutiliza tus funciones de siempre
+stock bool:Inv_IsConsumable(item)
+{
+	return item == 49 || item == 53 || item == 65 || item == 66;
+}
+
+stock Inv_Consume(playerid, slot)
+{
+	new item, amount, used = 1;
+	Inv_GetSlot(playerid, slot, item, amount);
+	new Float:health, Float:armour;
+	GetPlayerHealth(playerid, health);
+	GetPlayerArmour(playerid, armour);
+	switch (item)
+	{
+		case 49: SetPlayerSpecialAction(playerid, SPECIAL_ACTION_SMOKE_CIGGY);
+		case 53:
+		{
+			if (health >= 100.0) return Inv_Toast(playerid, "Ya tienes la vida completa.");
+			SetPlayerHealth(playerid, health + 50.0 > 100.0 ? 100.0 : health + 50.0);
+		}
+		case 65: SetPlayerHealth(playerid, health + 5.0 > 100.0 ? 100.0 : health + 5.0);
+		case 66:
+		{
+			if (armour >= float(amount)) return Inv_Toast(playerid, "Ya llevas un chaleco igual o mejor.");
+			SetPlayerArmour(playerid, float(amount > 100 ? 100 : amount));
+			used = amount;
+		}
+	}
+	SendClientMessageEx(playerid, 0x828BFDFF, "Usas: %s.", g_rgeInventoryData[item][g_szItemName]);
+	Inv_SetSlot(playerid, slot, item, amount - used);
+	Inv_AfterChange(playerid, slot);
+	return 1;
+}
+
+stock Inv_FreeHand(playerid)
+{
+	if (!CHAR_ACTIVE(playerid)[CHARACTER_iRightHand]) return INV_SLOT_RHAND;
+	if (!CHAR_ACTIVE(playerid)[CHARACTER_iLeftHand]) return INV_SLOT_LHAND;
+	return -1;
+}
+
+stock Inv_FreePocket(playerid)
+{
+	for (new i; i < INV_POCKETS; i++) if (!CHAR_ACTIVE(playerid)[CHARACTER_iPockets][i]) return i;
+	return -1;
+}
+
+// boton USAR: consume, saca a la mano o guarda
 stock Inv_Use(playerid, slot)
 {
-	if (slot >= 0 && slot < INV_POCKETS) sacar_inventario(playerid, slot);
-	else if (slot == INV_SLOT_RHAND) guardar_inventario(playerid, 1);
-	else if (slot == INV_SLOT_LHAND) guardar_inventario(playerid, 2);
-	//else if (slot == INV_SLOT_BACK) //pc_cmd_espalda(playerid);
-	return 1;
+	new item, amount;
+	if (!Inv_GetSlot(playerid, slot, item, amount) || !item) return 0;
+	if (slot != INV_SLOT_BACK && Inv_IsConsumable(item)) return Inv_Consume(playerid, slot);
+	if (slot < INV_POCKETS || slot == INV_SLOT_BACK)
+	{
+		new hand = Inv_FreeHand(playerid);
+		if (hand == -1) return Inv_Toast(playerid, "Tienes las manos ocupadas.");
+		return Inv_Move(playerid, slot, hand, amount);
+	}
+	new pocket = Inv_FreePocket(playerid);
+	if (pocket == -1 || g_rgeInventoryData[item][g_iStorageType] != 1) return Inv_Toast(playerid, "No cabe en los bolsillos.");
+	return Inv_Move(playerid, slot, pocket, amount);
 }
 
 // arrastrar de un slot a otro (mover, apilar, partir cantidad o intercambiar)
@@ -803,38 +567,24 @@ stock Inv_Move(playerid, from, to, amount)
 {
 	if (from == to) return 0;
 	if (from < 0 || from >= INV_SLOTS || to < 0 || to >= INV_SLOTS) return 0;
-	if (from == INV_SLOT_BACK) return Inv_Toast(playerid, "Haz doble clic para quitar el objeto de la espalda.");
 
 	new itemA, amtA, itemB, amtB;
-
-	if (to == INV_SLOT_BACK)
-	{
-		Inv_GetSlot(playerid, from, itemA, amtA);
-		if (from != INV_SLOT_RHAND || itemA == 0 || !IsObjectWearable(itemA)) return Inv_Toast(playerid, "Ese objeto no se puede llevar en la espalda.");
-		//pc_cmd_espalda(playerid);
-		return 1;
-	}
-
-	/*if ((from == INV_SLOT_RHAND || to == INV_SLOT_RHAND) && Inv_RightHandIsWeapon(playerid))
-	{
-		if (IntentoChitearBalas(playerid)) return 0;
-	}*/
-
 	Inv_GetSlot(playerid, from, itemA, amtA);
 	if (itemA == 0) return 0;
 	Inv_GetSlot(playerid, to, itemB, amtB);
 
-	if (amount <= 0 || amount > amtA || !Inv_CanSplit(itemA)) amount = amtA;
+	if (amount <= 0 || amount > amtA || !Inv_CanSplit(itemA) || to == INV_SLOT_BACK) amount = amtA;
 
+	if (to == INV_SLOT_BACK && !IsObjectWearable(itemA)) return Inv_Toast(playerid, "Ese objeto no se puede llevar en la espalda.");
 	if (to < INV_POCKETS && g_rgeInventoryData[itemA][g_iStorageType] != 1)
-		return Inv_Toast(playerid, "Este objeto es demasiado grande para guardarlo en los bolsillos.");
+		return Inv_Toast(playerid, "Este objeto es demasiado grande para los bolsillos.");
 
 	if (itemB == 0)
 	{
 		Inv_SetSlot(playerid, to, itemA, amount);
 		Inv_SetSlot(playerid, from, itemA, amtA - amount);
 	}
-	else if (itemB == itemA && Inv_CanSplit(itemA))
+	else if (itemB == itemA && Inv_CanSplit(itemA) && to != INV_SLOT_BACK)
 	{
 		new room = g_rgeInventoryData[itemA][g_iMaxAmount] - amtB;
 		if (room <= 0) return Inv_Toast(playerid, "Ese slot ya esta lleno.");
@@ -847,25 +597,62 @@ stock Inv_Move(playerid, from, to, amount)
 		if (amount != amtA) return Inv_Toast(playerid, "Para intercambiar tienes que mover la cantidad completa.");
 		if (from < INV_POCKETS && g_rgeInventoryData[itemB][g_iStorageType] != 1)
 			return Inv_Toast(playerid, "Ese objeto es demasiado grande para los bolsillos.");
+		if (from == INV_SLOT_BACK && !IsObjectWearable(itemB)) return Inv_Toast(playerid, "Ese objeto no va en la espalda.");
 		Inv_SetSlot(playerid, to, itemA, amtA);
 		Inv_SetSlot(playerid, from, itemB, amtB);
 	}
 
 	Inv_AfterChange(playerid, from);
 	Inv_AfterChange(playerid, to);
-
-	if (to == INV_SLOT_RHAND || to == INV_SLOT_LHAND)
-		SendClientMessageEx(playerid, 0x828BFDFF, "Coges tu %s en mano %s.", g_rgeInventoryData[itemA][g_szItemName], (to == INV_SLOT_RHAND) ? ("derecha") : ("izquierda"));
-	else if (to < INV_POCKETS && from >= INV_POCKETS)
-		SendClientMessageEx(playerid, 0x828BFDFF, "Guardas tu %s.", g_rgeInventoryData[itemA][g_szItemName]);
 	return 1;
+}
+
+// granadas, spray y extintor no disparan OnPlayerWeaponShot: se lee la municion real
+stock Inv_SyncAmmo(playerid)
+{
+	if (!Inv_HasChar(playerid)) return 0;
+	new item = CHAR_ACTIVE(playerid)[CHARACTER_iRightHand];
+	if (item <= 0 || item >= sizeof(g_rgeInventoryData)) return 0;
+	new id = g_rgeInventoryData[item][g_iWeaponID];
+	if (id != 16 && id != 17 && id != 41 && id != 42) return 0;
+	new WEAPON:weapon, ammo;
+	GetPlayerWeaponData(playerid, WEAPON_SLOT:((id <= 17) ? 8 : 9), weapon, ammo);
+	if (_:weapon != id) return 0;
+	Inv_SetSlot(playerid, INV_SLOT_RHAND, item, ammo);
+	if (ammo <= 0) Inv_AfterChange(playerid, INV_SLOT_RHAND);
+	return 1;
+}
+
+// ALT junto a un objeto del suelo
+stock Inv_PickUp(playerid)
+{
+	if (!Inv_CanUse(playerid) || IsPlayerInAnyVehicle(playerid)) return 0;
+	for (new i; i < MAX_OBJECTS_FLOOR; i++)
+	{
+		new item = g_rgeGroundItemData[i][g_iDropItemID];
+		if (!item) continue;
+		if (GetPlayerVirtualWorld(playerid) != g_rgeGroundItemData[i][g_iDropVirtualWorld] || GetPlayerInterior(playerid) != g_rgeGroundItemData[i][g_iDropInterior]) continue;
+		if (!IsPlayerInRangeOfPoint(playerid, 2.0, g_rgeGroundItemData[i][g_fDropPosX], g_rgeGroundItemData[i][g_fDropPosY], g_rgeGroundItemData[i][g_fDropPosZ])) continue;
+
+		new slot = Inv_FreeHand(playerid);
+		if (slot == -1 && g_rgeInventoryData[item][g_iStorageType] == 1) slot = Inv_FreePocket(playerid);
+		if (slot == -1) return Inv_Toast(playerid, "No tienes lugar para recogerlo.");
+
+		Inv_SetSlot(playerid, slot, item, g_rgeGroundItemData[i][g_iDropAmount]);
+		KillTimer(g_rgeGroundTimers[i]);
+		SueloTime(i);
+		Inv_AfterChange(playerid, slot);
+		SendClientMessageEx(playerid, 0x828BFDFF, "Recoges %s.", g_rgeInventoryData[item][g_szItemName]);
+		Inv_Refresh(playerid);
+		return 1;
+	}
+	return 0;
 }
 
 // tirar al suelo (usa tu tirar_objeto)
 stock Inv_Drop(playerid, slot, amount)
 {
-	if (slot == INV_SLOT_BACK) return Inv_Toast(playerid, "Quita primero ese objeto de la espalda.");
-	if (slot < 0 || slot >= INV_SLOT_BACK) return 0;
+	if (slot < 0 || slot >= INV_SLOTS) return 0;
 
 
 	new item, amt;
@@ -949,55 +736,66 @@ stock Inv_Give(playerid, amount)
 // ---------------------------------------------------------------------
 //  EVENTOS DESDE LA UI (JavaScript -> Pawn)
 // ---------------------------------------------------------------------
-forward OnInvReady(playerid);
-public OnInvReady(playerid)
+forward OnInvReady(playerid, browserid);
+public OnInvReady(playerid, browserid)
 {
+	if (browserid != INV_BROWSER_ID) return 0;
+	Inv_Refresh(playerid);
 	return 1;
 }
 
-forward OnInvUse(playerid, slot);
-public OnInvUse(playerid, slot)
+forward OnInvUse(playerid, browserid, slot);
+public OnInvUse(playerid, browserid, slot)
 {
+	if (browserid != INV_BROWSER_ID) return 0;
 	if (!g_InvOpen[playerid]) return 1;
 	if (!Inv_CanUse(playerid)) { Inv_Close(playerid); return 1; }
+	Inv_SyncAmmo(playerid);
 	Inv_Use(playerid, slot);
 	Inv_Refresh(playerid);
 	return 1;
 }
 
-forward OnInvMove(playerid, from, to, amount);
-public OnInvMove(playerid, from, to, amount)
+forward OnInvMove(playerid, browserid, from, to, amount);
+public OnInvMove(playerid, browserid, from, to, amount)
 {
+	if (browserid != INV_BROWSER_ID) return 0;
 	if (!g_InvOpen[playerid]) return 1;
 	if (!Inv_CanUse(playerid)) { Inv_Close(playerid); return 1; }
+	Inv_SyncAmmo(playerid);
 	Inv_Move(playerid, from, to, amount);
 	Inv_Refresh(playerid);          // siempre se reenvia el estado real: si el movimiento fallo, la UI vuelve atras
 	return 1;
 }
 
-forward OnInvDrop(playerid, slot, amount);
-public OnInvDrop(playerid, slot, amount)
+forward OnInvDrop(playerid, browserid, slot, amount);
+public OnInvDrop(playerid, browserid, slot, amount)
 {
+	if (browserid != INV_BROWSER_ID) return 0;
 	if (!g_InvOpen[playerid]) return 1;
 	if (!Inv_CanUse(playerid)) { Inv_Close(playerid); return 1; }
+	Inv_SyncAmmo(playerid);
 	Inv_Drop(playerid, slot, amount);
 	Inv_Refresh(playerid);
 	return 1;
 }
 
-forward OnInvGive(playerid, amount);
-public OnInvGive(playerid, amount)
+forward OnInvGive(playerid, browserid, amount);
+public OnInvGive(playerid, browserid, amount)
 {
+	if (browserid != INV_BROWSER_ID) return 0;
 	if (!g_InvOpen[playerid]) return 1;
 	if (!Inv_CanUse(playerid)) { Inv_Close(playerid); return 1; }
+	Inv_SyncAmmo(playerid);
 	Inv_Give(playerid, amount);
 	Inv_Refresh(playerid);
 	return 1;
 }
 
-forward OnInvClose(playerid);
-public OnInvClose(playerid)
+forward OnInvClose(playerid, browserid);
+public OnInvClose(playerid, browserid)
 {
+	if (browserid != INV_BROWSER_ID) return 0;
 	g_InvLastToggle[playerid] = GetTickCount();
 	Inv_Close(playerid);
 	return 1;
@@ -1067,7 +865,7 @@ stock Inv_OnCharacterLoaded(playerid)
 	Inv_ApplyHand(playerid, INV_SLOT_LHAND);
 
 	Inv_GetSlot(playerid, INV_SLOT_BACK, item, amount);
-	if (item != 0) PonerObjeto(playerid, 3, item);
+	Inv_ApplyHand(playerid, INV_SLOT_BACK);
 	return 1;
 }
 
@@ -1075,22 +873,8 @@ stock Inv_OnCharacterLoaded(playerid)
 stock Inv_SaveAll(playerid)
 {
 	if (!Inv_HasChar(playerid)) return 0;
+	Inv_SyncAmmo(playerid);
 	for (new slot = 0; slot < INV_SLOTS; slot++) Inv_Save(playerid, slot);
 	return 1;
 }
 
-stock Inv_OnEditAttached(playerid, response, index, boneid, Float:fOffsetX, Float:fOffsetY, Float:fOffsetZ, Float:fRotX, Float:fRotY, Float:fRotZ)
-{
-	if (index != INV_ATTACH_BACK) return 0;
-	EditandoObjetoJ[playerid] = 0;
-	if (response != 1 || !Inv_HasChar(playerid)) return 0;
-
-	CHAR_ACTIVE(playerid)[CHARACTER_iBackBone] = boneid;
-	CHAR_ACTIVE(playerid)[CHARACTER_fBackOffX] = fOffsetX;
-	CHAR_ACTIVE(playerid)[CHARACTER_fBackOffY] = fOffsetY;
-	CHAR_ACTIVE(playerid)[CHARACTER_fBackOffZ] = fOffsetZ;
-	CHAR_ACTIVE(playerid)[CHARACTER_fBackRotX] = fRotX;
-	CHAR_ACTIVE(playerid)[CHARACTER_fBackRotY] = fRotY;
-	CHAR_ACTIVE(playerid)[CHARACTER_fBackRotZ] = fRotZ;
-	return 1;
-}

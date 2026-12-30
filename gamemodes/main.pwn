@@ -34,6 +34,13 @@
 #include "client/login/callbacks.inc"
 #include "client/inventory/callbacks.inc"
 
+// Sistemas
+#include "server/systems/core.inc"
+#include "server/systems/chat.inc"
+#include "server/systems/jobs.inc"
+#include "server/systems/bank.inc"
+#include "server/systems/extra.inc"
+
 // Commands
 #include "client/character/commands.inc"
 #include "client/admin/commands.inc"
@@ -58,6 +65,8 @@ public OnGameModeInit()
     CEF_AddResource(LOGIN_RESOURCE);
     Login_RegisterEvents();
     Inv_Init();
+    Jobs_Init();
+    SetTimer("Core_OnMinute", 60000, true);
 	return 1;
 }
 
@@ -70,6 +79,13 @@ public OnPlayerConnect(playerid)
 
 public OnPlayerDisconnect(playerid, reason)
 {
+    Core_SaveExtra(playerid);
+    Inv_SyncAmmo(playerid);
+    Inv_Save(playerid, INV_SLOT_RHAND);
+    Jobs_Stop(playerid);
+    g_iPlayerJob[playerid] = 0;
+    g_iPayMinutes[playerid] = 0;
+    g_bDataLoaded[playerid] = false;
     Inv_OnDisconnect(playerid);
     Login_Reset(playerid);
 
@@ -95,15 +111,11 @@ public OnCefPressKey(playerid, key, scancode, modifiers, bool:down, bool:repeat)
     return 1;
 }
 
-public OnPlayerEditAttachedObject(playerid, EDIT_RESPONSE:response, index, modelid, boneid, Float:fOffsetX, Float:fOffsetY, Float:fOffsetZ, Float:fRotX, Float:fRotY, Float:fRotZ, Float:fScaleX, Float:fScaleY, Float:fScaleZ)
-{
-    Inv_OnEditAttached(playerid, response, index, boneid, fOffsetX, fOffsetY, fOffsetZ, fRotX, fRotY, fRotZ);
-    return 1;
-}
-
 public OnPlayerText(playerid, text[])
 {
-    return Login_IsAuthenticated(playerid) ? 1 : 0;
+    if (!IsPlaying(playerid)) return 0;
+    RP_Send(playerid, "%s dice: %s", text, -1, 15.0);
+    return 0;
 }
 
 public OnPlayerCommandText(playerid, cmdtext[])
@@ -118,4 +130,67 @@ public OnPlayerCharactersLoaded(playerid, iCount)
 {
 	printf("[login] %s authenticated with %d character(s).", g_rgeAccountData[playerid][ACCOUNT_szName], iCount);
 	return 1;
+}
+
+public OnPlayerSpawn(playerid)
+{
+    Core_OnSpawn(playerid);
+    return 1;
+}
+
+public OnPlayerDeath(playerid, killerid, WEAPON:reason)
+{
+    if (!Inv_HasChar(playerid)) return 1;
+    Inv_Close(playerid);
+    Jobs_Stop(playerid);
+    // reaparece en el hospital All Saints
+    SetSpawnInfo(playerid, NO_TEAM, GetPlayerSkin(playerid), 1172.0, -1323.3, 15.4, 270.0, WEAPON_FIST, 0, WEAPON_FIST, 0, WEAPON_FIST, 0);
+    SetPlayerInterior(playerid, 0);
+    SetPlayerVirtualWorld(playerid, 0);
+    return 1;
+}
+
+// tecla N: enciende o apaga el motor
+public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if ((newkeys & KEY_NO) && !(oldkeys & KEY_NO) && IsPlaying(playerid) && GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
+    {
+        Vehicle_Toggle(playerid, false);
+    }
+    // ALT: recoger objetos del suelo
+    if ((newkeys & KEY_WALK) && !(oldkeys & KEY_WALK) && IsPlaying(playerid))
+    {
+        Inv_PickUp(playerid);
+    }
+    return 1;
+}
+
+public OnPlayerEnterCheckpoint(playerid)
+{
+    Jobs_OnCheckpoint(playerid);
+    return 1;
+}
+
+// descuenta las balas disparadas del objeto en la mano derecha
+public OnPlayerWeaponShot(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid, Float:fX, Float:fY, Float:fZ)
+{
+    if (!Inv_HasChar(playerid)) return 1;
+    new item = CHAR_ACTIVE(playerid)[CHARACTER_iRightHand];
+    if (0 < item < sizeof g_rgeInventoryData && g_rgeInventoryData[item][g_iWeaponID] == _:weaponid && CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount] > 0)
+    {
+        CHAR_ACTIVE(playerid)[CHARACTER_iRightHandAmount]--;
+    }
+    return 1;
+}
+
+public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstate)
+{
+    Jobs_OnStateChange(playerid, newstate, oldstate);
+    return 1;
+}
+
+public OnVehicleDeath(vehicleid, killerid)
+{
+    Jobs_OnVehicleDeath(vehicleid);
+    return 1;
 }

@@ -187,5 +187,5 @@ stock GetNameFormat(playerid)
 {
 	new szName[64];
 	GetPlayerName(playerid, szName, sizeof szName);
-	return format(szName, sizeof szName, "%s", szName);
+	return szName;
 }

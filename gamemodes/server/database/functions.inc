@@ -3,9 +3,10 @@
 #endif
 #define _MODULE_DATABASE_FUNCTIONS
 
-new MySQL: db_samp;
+// el inventario usa db_samp: debe ser la misma conexion que abre Database_Connect
+#define db_samp g_hMySQL
 
-#define samp_host       "localhost"
+#define samp_host       "127.0.0.1"
 #define samp_user       "root"
 #define samp_password   ""
 #define samp_database   "boulevard"
@@ -72,6 +73,30 @@ stock bool:Database_Connect()
     return true;
 }
 
+stock Database_AddColumn(const szColumn[], const szType[])
+{
+    new szQuery[160];
+    format(szQuery, sizeof szQuery, "ALTER TABLE `characters` ADD COLUMN `%s` %s", szColumn, szType);
+    mysql_query(g_hMySQL, szQuery, false);
+    new error = mysql_errno(g_hMySQL);
+    if (error != 0 && error != 1060) printf("[DATABASE] ERROR: columna %s, MySQL %d", szColumn, error); // 1060 = ya existe
+}
+
+// agrega las columnas que faltan sin tocar los datos existentes
+stock Database_Migrate()
+{
+    new szName[24];
+    for (new p = 1; p <= CHARACTER_MAX_POCKETS; p++)
+    {
+        format(szName, sizeof szName, "Pocket_%d", p);
+        Database_AddColumn(szName, "INT NOT NULL DEFAULT 0");
+        format(szName, sizeof szName, "Pocket_Amount_%d", p);
+        Database_AddColumn(szName, "INT NOT NULL DEFAULT 0");
+    }
+    static const szColumns[][] = {"right_hand", "right_hand_amount", "left_hand", "left_hand_amount", "back", "back_amount", "job", "pay_minutes"};
+    for (new i; i < sizeof szColumns; i++) Database_AddColumn(szColumns[i], "INT NOT NULL DEFAULT 0");
+}
+
 stock bool:Database_CreateSchema()
 {
     if (g_hMySQL == MYSQL_INVALID_HANDLE)
@@ -92,6 +117,7 @@ stock bool:Database_CreateSchema()
         }
     }
 
+    Database_Migrate();
     print("[DATABASE] Schema initialized successfully.");
     return true;
 }

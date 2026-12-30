@@ -171,7 +171,7 @@ new g_rgeInventoryData[][E_INVENTORY_DATA] =
 // dinero que muestra la UI: por defecto el del personaje (headers.inc).
 // si tu dinero real es GetPlayerMoney, define INV_GET_MONEY antes de incluir este archivo.
 #if !defined INV_GET_MONEY
-	#define INV_GET_MONEY(%0)   CHAR_ACTIVE(%0)[CHARACTER_iMoney]
+	#define INV_GET_MONEY(%0)   GetPlayerMoney(%0)
 #endif
 
 new bool:g_InvOpen[MAX_PLAYERS];
