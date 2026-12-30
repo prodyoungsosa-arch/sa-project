@@ -1,0 +1,30 @@
+{
+    "files": {
+        "index.html": {
+            "encrypted": true,
+            "modified": 13437439682,
+            "size": 985
+        },
+        "notis.ogg": {
+            "encrypted": false,
+            "modified": 13437425318,
+            "size": 7267
+        },
+        "script.js": {
+            "encrypted": true,
+            "modified": 13437433119,
+            "size": 12896
+        },
+        "style.css": {
+            "encrypted": true,
+            "modified": 13437430941,
+            "size": 5842
+        }
+    },
+    "pak": {
+        "hash": "cedf6116ca733e8220cd5c85c780ca3fb1297ce7f2d6ad0803afe1928bf3ada8",
+        "path": "rx_notify.pak",
+        "size": 27563
+    },
+    "version": 2
+}

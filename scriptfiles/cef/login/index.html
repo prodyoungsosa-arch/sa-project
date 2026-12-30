@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boulevard Roleplay · Acceso</title>
+<!-- En CEF sin internet: descarga Inter y cárgala con @font-face local. Si no carga, usa Segoe UI. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#a52b2a; --accent-hi:#c93d3a;
+  --panel:#0c0d10;                 /* SÓLIDO a propósito: tapa el chat de SA-MP que se dibuja detrás */
+  --field:rgba(255,255,255,.04);
+  --field-on:rgba(255,255,255,.07);
+  --text:#ecebe8; --muted:#8b9099; --dim:#5a6069;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --ok:#4fae78; --err:#ec7470;
+  --ui:"Inter","Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --r:8px;
+  /* Ancho del panel izquierdo. Si el chat de SA-MP asoma por la derecha, sube este valor. */
+  --panel-w:clamp(360px,30vw,540px);
+  --pad-x:clamp(32px,3.6vw,56px);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--ui);color:var(--text);background:transparent;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+button{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
+
+/* Solo para ver el diseño en un navegador; dentro del juego el fondo es el mundo de GTA */
+body.preview{background:linear-gradient(160deg,#1b2630 0%,#3b505b 45%,#2a352f 100%)}
+
+/* Velo uniforme sobre el mundo del juego. Un degradado translúcido (la versión anterior) se veía sucio;
+   aquí el mundo queda limpio y solo se oscurece lo justo para leer los textos de abajo. */
+.shade{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.55),transparent 40%),linear-gradient(to bottom,rgba(0,0,0,.45),transparent 22%),rgba(0,0,0,.2)}
+
+/* ---------- Vistas ---------- */
+.view{position:fixed;inset:0;z-index:1;animation:viewIn .35s ease}
+.view.out{animation:viewOut .2s ease forwards;pointer-events:none}
+@keyframes viewIn{from{opacity:0}}
+@keyframes viewOut{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shake{animation:shake .32s}
+.swap{animation:rise .3s var(--ease) backwards}
+
+/* ---------- Panel izquierdo (login, personajes, creación) ---------- */
+.panel{position:absolute;left:0;top:0;bottom:0;width:var(--panel-w);
+  display:flex;flex-direction:column;justify-content:center;overflow-y:auto;scrollbar-width:none;
+  padding:clamp(24px,5vh,56px) var(--pad-x);
+  background:var(--panel);border-right:1px solid var(--line)}
+.panel::-webkit-scrollbar{display:none}
+.panel-in{width:100%;max-width:380px}
+
+.brand{display:flex;flex-direction:column;gap:8px;margin-bottom:clamp(20px,5vh,44px)}
+.brand img{display:none;max-height:48px;width:auto;object-fit:contain;align-self:flex-start}
+.brand.has-logo img{display:block}
+.brand.has-logo .wordmark{display:none}
+.wordmark{font:800 17px/1 var(--ui);letter-spacing:.32em;text-transform:uppercase}
+.wordmark span{display:block;margin-top:8px;font-weight:600;font-size:10px;letter-spacing:.5em;color:var(--accent-hi)}
+
+.kicker{display:block;font:700 10px/1 var(--ui);letter-spacing:.28em;text-transform:uppercase;color:var(--accent-hi)}
+h1,h2{font:700 clamp(24px,4vh,30px)/1.15 var(--ui);letter-spacing:-.01em;margin-top:12px}
+.lead{margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)}
+
+form{margin-top:clamp(20px,3.6vh,30px)}
+.field{margin-top:14px}
+.field:first-child{margin-top:0}
+.field>label,.flabel{display:block;margin-bottom:8px;font:600 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.field:focus-within>label{color:var(--text)}
+
+.control{position:relative;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 12px;
+  background:var(--field);border:1px solid var(--line);border-radius:var(--r);
+  transition:border-color .2s,background .2s,box-shadow .2s}
+.control:hover{border-color:rgba(255,255,255,.14)}
+.control:focus-within{background:var(--field-on);border-color:rgba(201,61,58,.6);box-shadow:0 0 0 3px rgba(165,43,42,.15)}
+.control svg{width:16px;height:16px;flex:none;stroke:var(--muted);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}
+.control:focus-within svg{stroke:var(--text)}
+.control input{flex:1 1 0;width:0;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--text);font:500 14px var(--ui)}
+.control input::placeholder{color:#4e545d}
+.field.error .control{border-color:rgba(236,116,112,.6);box-shadow:0 0 0 3px rgba(236,116,112,.1);animation:shake .32s}
+
+.eye{width:32px;height:32px;display:grid;place-items:center;background:none;border:0;border-radius:6px;cursor:pointer;transition:background .2s}
+.eye:hover{background:rgba(255,255,255,.07)}
+
+.opts{margin-top:14px;font-size:12px;color:var(--muted)}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;transition:color .2s}
+.check:hover{color:var(--text)}
+.check input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border-radius:4px;
+  border:1px solid rgba(255,255,255,.24);background:var(--field);cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.check input:checked{background:var(--accent);border-color:var(--accent)}
+.check input::after{content:"";width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .15s}
+.check input:checked::after{transform:rotate(45deg) scale(1)}
+
+.msg{min-height:18px;margin-top:12px;font-size:12px;line-height:1.45;color:var(--err)}
+.msg.ok{color:var(--ok)}
+.msg.pop{animation:rise .3s var(--ease) backwards}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;
+  border:0;border-radius:var(--r);cursor:pointer;color:#fff;background:var(--accent-hi);
+  font:700 11px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;
+  transition:background .2s,transform .12s,opacity .2s}
+.btn:hover{background:#d8453f}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.55;cursor:progress;background:var(--accent-hi)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.ghost{width:auto;height:36px;padding:0 14px;background:transparent;border:1px solid var(--line-2);color:var(--text);letter-spacing:.14em;font-size:10px}
+.btn.ghost:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.3)}
+.btn.ghost[disabled]{cursor:not-allowed;background:transparent}
+.spin{display:none;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.btn.loading .spin{display:block}
+
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+.notice{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:11px 12px;text-align:left;cursor:pointer;
+  background:transparent;border:1px solid var(--line);border-radius:var(--r);transition:background .2s,border-color .2s}
+.notice:hover{background:var(--field);border-color:var(--line-2)}
+.notice .n-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.notice b{font:600 13px/1.1 var(--ui)}
+.notice small{font-size:11px;color:var(--muted)}
+.notice svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s,stroke .2s}
+.notice:hover svg{transform:translateX(2px);stroke:var(--text)}
+
+.status{display:flex;align-items:center;gap:8px;margin-top:22px;font-size:11px;color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--accent-hi)}
+.dot.wait{background:#c9a23c}
+
+/* ---------- Esquinas (volver / salir) ---------- */
+.corner{position:absolute;left:var(--pad-x);bottom:clamp(20px,4vh,32px);z-index:2;display:flex;align-items:center;gap:8px;
+  background:none;border:0;cursor:pointer;color:var(--muted);font:600 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;transition:color .2s}
+.corner:hover{color:var(--text)}
+.corner[disabled]{opacity:.4;cursor:not-allowed}
+.corner svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 2. SELECCIÓN DE PERSONAJE ---------- */
+.plist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.p-label{margin-top:clamp(18px,3.4vh,30px)}
+.pitem{position:relative;display:flex;flex-direction:column;gap:5px;width:100%;padding:14px 16px;text-align:left;cursor:pointer;
+  background:var(--field);border:1px solid var(--line);border-radius:var(--r);transition:border-color .2s,background .2s}
+.pitem:hover{border-color:rgba(255,255,255,.2);background:var(--field-on)}
+.pitem.active{border-color:rgba(201,61,58,.75);background:rgba(165,43,42,.14)}
+.p-tag{font:700 9px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.pitem.active .p-tag{color:var(--accent-hi)}
+.p-name{font:700 15px/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-info{font-size:11px;color:var(--muted)}
+.pitem.new{flex-direction:row;align-items:center;gap:12px;border-style:dashed;background:transparent}
+.pitem.new:hover{border-color:rgba(201,61,58,.6)}
+.p-ico{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line-2);font:300 18px/1 var(--ui);color:var(--muted)}
+.pitem.new:hover .p-ico{color:var(--text);border-color:var(--accent-hi)}
+.p-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
+
+.acct{position:absolute;top:clamp(20px,4vh,32px);right:clamp(24px,4vw,56px);text-align:right;display:flex;flex-direction:column;gap:6px}
+.acct small{font:600 9px/1 var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.acct span{font:600 13px/1 var(--ui);text-shadow:0 2px 12px rgba(0,0,0,.7)}
+
+.selbox{position:absolute;right:clamp(24px,4vw,56px);bottom:clamp(24px,5vh,48px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;
+  text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.selbox .kicker{color:var(--muted)}
+.sel-name{margin-top:6px;font:700 clamp(22px,3.4vh,28px)/1.1 var(--ui)}
+.sel-meta{font-size:12px;color:var(--muted);min-height:15px}
+.selbox .btn{width:auto;min-width:200px;padding:0 22px;margin-top:12px;text-shadow:none}
+
+.toast{position:absolute;top:clamp(18px,4vh,32px);left:50%;padding:10px 16px;border-radius:var(--r);font-size:12px;white-space:nowrap;
+  background:var(--panel);border:1px solid var(--line-2);color:var(--text);
+  opacity:0;transform:translate(-50%,-6px);pointer-events:none;transition:opacity .25s,transform .3s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 3. CREAR PERSONAJE ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2 .field{margin-top:0;min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg-opt{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:var(--r);cursor:pointer;
+  background:var(--field);border:1px solid var(--line);color:var(--muted);
+  font:600 10px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;
+  transition:color .2s,border-color .2s,background .2s}
+.seg-opt svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg-opt input{position:absolute;opacity:0;pointer-events:none;margin:0}
+.seg-opt:hover{color:var(--text);border-color:rgba(255,255,255,.18)}
+.seg-opt:focus-within{box-shadow:0 0 0 3px rgba(201,61,58,.3)}
+.seg-opt.on{color:#fff;background:rgba(165,43,42,.2);border-color:rgba(201,61,58,.75)}
+#csubmit{margin-top:8px}
+
+.skin-hint{position:absolute;top:clamp(20px,4vh,32px);right:clamp(24px,4vw,56px);text-align:right;display:flex;flex-direction:column;gap:6px;
+  font-size:11px;color:var(--muted);text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.skin-hint .kicker{color:var(--text)}
+.pager{position:absolute;right:clamp(24px,4vw,56px);bottom:clamp(20px,4vh,32px);display:flex;align-items:center;gap:4px;
+  padding:4px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line)}
+.pager button{width:36px;height:36px;display:grid;place-items:center;background:none;border:0;border-radius:6px;cursor:pointer;transition:background .2s}
+.pager button:hover{background:rgba(255,255,255,.08)}
+.pager button:active{background:rgba(255,255,255,.12)}
+.pager svg{width:16px;height:16px;stroke:var(--text);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pager output{min-width:72px;text-align:center;font:700 11px/1 var(--ui);letter-spacing:.16em;color:var(--text);font-variant-numeric:tabular-nums}
+
+/* Silueta solo para probar las flechas en el navegador (en el juego se ve el skin real) */
+.ghost-ped{display:none;position:absolute;left:58%;bottom:12%;width:clamp(120px,16vw,200px);transform:translateX(-50%);transition:filter .3s}
+body.preview .ghost-ped{display:block}
+.ghost-ped svg{width:100%;height:auto;fill:hsl(var(--hue,0) 28% 38%)}
+
+/* ---------- Pantalla de carga ---------- */
+.loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000;
+  opacity:0;pointer-events:none;transition:opacity .3s ease}
+.loader.on{opacity:1;pointer-events:auto}
+.ring{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.08);border-top-color:var(--accent-hi);animation:spin .9s linear infinite}
+.loader b{margin-top:6px;font:700 11px/1 var(--ui);letter-spacing:.28em;text-transform:uppercase}
+.loader small{font-size:11px;color:var(--muted)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  :root{--panel-w:min(440px,88vw)}
+  .ghost-ped{display:none!important}
+}
+@media (max-height:760px){
+  .lead{display:none}
+  .brand{margin-bottom:16px}
+  h1,h2{font-size:24px}
+}
+@media (max-height:620px){
+  .notice{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="shade" aria-hidden="true"></div>
+
+<!-- ===================== 1. LOGIN ===================== -->
+<section class="view" id="v-login">
+  <aside class="panel">
+    <div class="panel-in">
+      <header class="brand" id="brand">
+        <!-- Para usar tu logo: pon la ruta de la imagen en src -->
+        <img id="logo" src="" alt="Boulevard Roleplay">
+        <div class="wordmark">Boulevard<span>Roleplay</span></div>
+      </header>
+
+      <span class="kicker" id="kicker">Acceso</span>
+      <h1 id="title">Iniciar sesión</h1>
+      <p class="lead" id="lead">Entra con la cuenta que creaste en el servidor.</p>
+
+      <form id="form" autocomplete="off" novalidate>
+        <div class="field" id="f-user">
+          <label for="user">Usuario</label>
+          <div class="control">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.8-5.4 7.5-5.4s6.6 1.8 7.5 5.4"/></svg>
+            <input id="user" maxlength="24" placeholder="Tu usuario" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field" id="f-email" hidden>
+          <label for="email">Correo electrónico</label>
+          <div class="control">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7.5l8 6 8-6"/></svg>
+            <input id="email" type="text" inputmode="email" maxlength="64" placeholder="correo@ejemplo.com" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field" id="f-pass">
+          <label for="pass">Contraseña</label>
+          <div class="control">
+            <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+            <input id="pass" type="password" maxlength="64" placeholder="Tu contraseña">
+            <button class="eye" type="button" id="eye" aria-label="Mostrar contraseña">
+              <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field" id="f-pass2" hidden>
+          <label for="pass2">Repetir contraseña</label>
+          <div class="control">
+            <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+            <input id="pass2" type="password" maxlength="64" placeholder="Escríbela otra vez">
+          </div>
+        </div>
+
+        <div class="opts" id="opts">
+          <label class="check"><input type="checkbox" id="remember"> Recordar mi usuario</label>
+        </div>
+
+        <p class="msg" id="msg" role="alert"></p>
+
+        <button class="btn" id="submit" type="submit"><span class="spin"></span><span id="submit-label">Ingresar</span></button>
+      </form>
+
+      <div class="switch">
+        <span id="switch-text">¿No tienes cuenta?</span>
+        <button class="btn ghost" id="switch" type="button">Registrarse</button>
+      </div>
+
+      <button class="notice" id="notice" type="button">
+        <span class="n-txt"><b>Postulaciones abiertas</b><small>Los Santos Sheriff's Department</small></span>
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+
+      <div class="status"><i class="dot wait" id="dot"></i><span id="online">Conectando…</span></div>
+    </div>
+  </aside>
+</section>
+
+<!-- ===================== 2. SELECCIÓN DE PERSONAJE ===================== -->
+<section class="view" id="v-chars" hidden>
+  <aside class="panel">
+    <div class="panel-in">
+      <span class="kicker">Identidad</span>
+      <h2>Seleccionar personaje</h2>
+      <p class="lead">Elige el personaje con el que quieres continuar.</p>
+
+      <span class="flabel p-label">Tus personajes</span>
+      <div class="plist" id="plist" role="listbox" aria-label="Personajes"></div>
+    </div>
+  </aside>
+
+  <div class="acct"><small>Cuenta</small><span id="acct-name">—</span></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="selbox" id="selbox" hidden>
+    <span class="kicker">Personaje seleccionado</span>
+    <h2 class="sel-name" id="sel-name"></h2>
+    <p class="sel-meta" id="sel-meta"></p>
+    <button class="btn" id="play" type="button">
+      <span class="spin"></span>
+      <svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>
+      <span id="play-label">Entrar al juego</span>
+    </button>
+  </div>
+
+  <button class="corner" id="quit" type="button">
+    <svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>Salir del juego
+  </button>
+</section>
+
+<!-- ===================== 3. CREAR PERSONAJE ===================== -->
+<section class="view" id="v-create" hidden>
+  <aside class="panel">
+    <div class="panel-in">
+      <span class="kicker">Nueva identidad</span>
+      <h2>Crear personaje</h2>
+      <p class="lead">Define la identidad de tu personaje antes de comenzar tu historia.</p>
+
+      <form id="cform" autocomplete="off" novalidate>
+        <div class="grid2">
+          <div class="field" id="f-first">
+            <label for="c-first">Nombre</label>
+            <div class="control">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.8-5.4 7.5-5.4s6.6 1.8 7.5 5.4"/></svg>
+              <input id="c-first" maxlength="20" placeholder="Carlos" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+          <div class="field" id="f-last">
+            <label for="c-last">Apellido</label>
+            <div class="control">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M7.5 10h5M7.5 13.5h8"/></svg>
+              <input id="c-last" maxlength="20" placeholder="Mendoza" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="field" id="f-age">
+          <label for="c-age">Edad</label>
+          <div class="control">
+            <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>
+            <input id="c-age" inputmode="numeric" maxlength="2" placeholder="16 - 80" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field" id="f-gender">
+          <span class="flabel">Género</span>
+          <div class="seg">
+            <label class="seg-opt on"><input type="radio" name="gender" value="0" checked>
+              <svg viewBox="0 0 24 24"><circle cx="10" cy="14" r="5"/><path d="M14 10l6-6M15 4h5v5"/></svg>Hombre</label>
+            <label class="seg-opt"><input type="radio" name="gender" value="1">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg>Mujer</label>
+          </div>
+        </div>
+
+        <p class="msg" id="cmsg" role="alert"></p>
+
+        <button class="btn" id="csubmit" type="submit">
+          <span class="spin"></span>
+          <svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.6 3.2-5.4 6.5-5.4M18 12v6M15 15h6"/></svg>
+          <span id="csubmit-label">Crear personaje</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="ghost-ped" id="ghost" aria-hidden="true">
+    <svg viewBox="0 0 120 260"><circle cx="60" cy="26" r="20"/><path d="M26 62c0-8 14-14 34-14s34 6 34 14l6 88H20z"/><path d="M30 150h26v104H30zM64 150h26v104H64z"/></svg>
+  </div>
+
+  <div class="skin-hint">
+    <span class="kicker">Apariencia seleccionada</span>
+    <span>Usa las flechas para cambiar de apariencia</span>
+  </div>
+
+  <div class="pager" role="group" aria-label="Apariencia">
+    <button type="button" id="sk-prev" aria-label="Apariencia anterior"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <output id="sk-count" aria-live="polite">01 / 04</output>
+    <button type="button" id="sk-next" aria-label="Apariencia siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+
+  <button class="corner" id="cback" type="button">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver
+  </button>
+</section>
+
+<!-- ===================== CARGA ===================== -->
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="ring"></div>
+  <b id="loader-title">Cargando personaje</b>
+  <small id="loader-sub">Preparando tus personajes…</small>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const el = {
+    /* login */
+    brand:$('#brand'), logo:$('#logo'), kicker:$('#kicker'), title:$('#title'), lead:$('#lead'), form:$('#form'),
+    user:$('#user'), email:$('#email'), pass:$('#pass'), pass2:$('#pass2'),
+    fUser:$('#f-user'), fEmail:$('#f-email'), fPass:$('#f-pass'), fPass2:$('#f-pass2'),
+    remember:$('#remember'), opts:$('#opts'), msg:$('#msg'), submit:$('#submit'), label:$('#submit-label'),
+    sw:$('#switch'), swText:$('#switch-text'), notice:$('#notice'), dot:$('#dot'), online:$('#online'), eye:$('#eye'),
+    /* vistas */
+    vLogin:$('#v-login'), vChars:$('#v-chars'), vCreate:$('#v-create'),
+    loader:$('#loader'), loaderTitle:$('#loader-title'), loaderSub:$('#loader-sub'),
+    /* selección de personaje */
+    acct:$('#acct-name'), toast:$('#toast'), plist:$('#plist'), selbox:$('#selbox'), selName:$('#sel-name'), selMeta:$('#sel-meta'),
+    play:$('#play'), playLabel:$('#play-label'), quit:$('#quit'),
+    /* crear personaje */
+    cForm:$('#cform'), cBack:$('#cback'),
+    cFirst:$('#c-first'), cLast:$('#c-last'), cAge:$('#c-age'),
+    fFirst:$('#f-first'), fLast:$('#f-last'), fAge:$('#f-age'),
+    cMsg:$('#cmsg'), cSubmit:$('#csubmit'), cLabel:$('#csubmit-label'),
+    skPrev:$('#sk-prev'), skNext:$('#sk-next'), skCount:$('#sk-count'), ghost:$('#ghost'),
+    genders:[...document.querySelectorAll('input[name="gender"]')],
+    segOpts:[...document.querySelectorAll('.seg-opt')]
+  };
+
+  /* ---- Reglas de la cuenta (deben coincidir con headers.inc / functions.inc) ---- */
+  const NAME_RE = /^[A-Za-z0-9_]{3,24}$/;                 // LOGIN_NAME_MIN/MAX
+  const PASS_MIN = 6, PASS_MAX = 64;                      // LOGIN_PASSWORD_MIN/MAX (en bytes, como strlen de Pawn)
+  const EMAIL_MAX = 64;                                   // LOGIN_EMAIL_MAX
+  const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+  const byteLen = s => new TextEncoder().encode(s).length;
+
+  /* ---- Reglas de personaje ---- */
+  const CHAR_NAME_RE = /^[A-Za-z]{2,20}$/;                // sin tildes ni espacios: el juego no dibuja bien los acentos
+  const CHAR_MIN_AGE = 16, CHAR_MAX_AGE = 80;             // CHAR_MIN_AGE = LOGIN_CHAR_MIN_AGE (headers.inc)
+  const CHAR_MAX_SLOTS = 6;
+  const HUES = [352, 205, 38, 150, 285, 20];
+
+  /* ---- Apariencias disponibles por género: deben coincidir con las listas del servidor (skin_patch.txt) ---- */
+  const SKIN_COUNT = { 0: 4, 1: 4 };                      // 0 = hombre, 1 = mujer
+
+  const READY_RETRY_MS = 1000, READY_MAX_TRIES = 20;      // reintenta login:ready hasta que el servidor conteste
+  const REQUEST_WATCHDOG_MS = 12000;                      // > LOGIN_REQUEST_TIMEOUT (8000) del servidor
+
+  /* ---- Códigos de LOGIN_RESULT_* (headers.inc) -> [campo, mensaje, bloquea?] ---- */
+  const RESULT = {
+    1:  ['user',  'El usuario solo puede tener letras, números y guion bajo (3 a 24 caracteres).'],
+    2:  ['pass',  'La contraseña debe tener entre 6 y 64 caracteres.'],
+    3:  ['email', 'El correo electrónico no es válido.'],
+    4:  ['user',  'Ese usuario ya está registrado.'],
+    5:  ['email', 'Ese correo ya está en uso.'],
+    6:  ['user',  'No existe ninguna cuenta con ese usuario.'],
+    7:  ['pass',  'Contraseña incorrecta.'],
+    8:  [null,    'Tu cuenta está suspendida.', true],
+    9:  [null,    'Esa cuenta ya está conectada en el servidor.'],
+    10: [null,    'Demasiados intentos fallidos. Serás expulsado.', true],
+    11: [null,    'Error del servidor. Inténtalo de nuevo en unos segundos.']
+  };
+  const FIELD = { user: el.fUser, email: el.fEmail, pass: el.fPass };
+
+  /* ---- Datos de vista previa (solo se usan en el navegador) ---- */
+  const MOCK_CHARS = [
+    { name:'Carlos_Mendoza', info:'Hombre - Ultimo acceso 2026-11-19' },
+    null,
+    { name:'Lucia_Ruiz', info:'Mujer' }
+  ];
+
+  /* ---- Estado ---- */
+  let inGame = false, serverReady = false, locked = false, busy = false;
+  let mode = 'login', watchdog = 0, readyTimer = 0, lastUser = '', toastTimer = 0, loaderTimer = 0;
+  let skin = 0;
+  const CH = { max:0, list:[], sel:-1, pending:null, busy:false, wd:0, createSlot:-1 };
+
+  /* ---- Utilidades ---- */
+  const mk = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const pad2 = n => String(n).padStart(2, '0');
+  const pretty = n => String(n).replace(/_/g, ' ');
+  const capitalize = s => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+  const hasChar = i => !!CH.list[i];
+
+  /* ---- Puente con el juego (omp-cef: argumentos POSICIONALES, no objetos) ---- */
+  function send(event, ...args){
+    if (inGame) window.cef.emit(event, ...args);
+    else console.log('[login -> server]', event, args);
+  }
+
+  /* ---- Vistas: solo una visible a la vez, con fundido ---- */
+  const VIEWS = { login: el.vLogin, chars: el.vChars, create: el.vCreate };
+  let view = el.vLogin;
+
+  function fadeOut(node){
+    if (!node) return;
+    node.classList.add('out');
+    setTimeout(() => {
+      if (node !== view) node.hidden = true;
+      node.classList.remove('out');
+    }, 220);
+  }
+  function go(name){
+    const next = VIEWS[name];
+    if (!next || next === view) return;
+    fadeOut(view);
+    view = next;
+    next.classList.remove('out');
+    next.hidden = false;
+  }
+  function closeUI(){ fadeOut(view); view = null; }
+
+  /* ---- Pantalla de carga (con tope de seguridad para no quedarse colgada) ---- */
+  function showLoader(title, sub){
+    el.loaderTitle.textContent = title;
+    el.loaderSub.textContent = sub || '';
+    el.loader.classList.add('on');
+    clearTimeout(loaderTimer);
+    loaderTimer = setTimeout(hideLoader, 15000);
+  }
+  function hideLoader(){ clearTimeout(loaderTimer); el.loader.classList.remove('on'); }
+
+  /* ---- Logo opcional ---- */
+  el.logo.addEventListener('load', () => el.brand.classList.add('has-logo'));
+  if (!el.logo.getAttribute('src')) el.logo.removeAttribute('src');
+
+  /* ---- Mensajes con animación ---- */
+  function flash(node, text, ok){
+    node.textContent = text || '';
+    node.classList.toggle('ok', !!ok);
+    node.classList.remove('pop'); void node.offsetWidth;
+    if (text) node.classList.add('pop');
+  }
+  function showMsg(text, ok){ flash(el.msg, text, ok); }
+
+  /* ---- UI del login ---- */
+  function render(){
+    el.submit.disabled = busy || locked;
+    el.sw.disabled = busy || locked;
+    el.submit.classList.toggle('loading', busy);
+    el.label.textContent = busy ? 'Verificando' : (mode === 'register' ? 'Registrarme' : 'Ingresar');
+  }
+
+  function setMode(m){
+    mode = m;
+    const reg = m === 'register';
+    el.kicker.textContent = reg ? 'Registro' : 'Acceso';
+    el.title.textContent = reg ? 'Crear cuenta' : 'Iniciar sesión';
+    el.lead.textContent = reg ? 'Elige un usuario, un correo y una contraseña. Los usarás cada vez que entres.' : 'Entra con la cuenta que creaste en el servidor.';
+    el.swText.textContent = reg ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?';
+    el.sw.textContent = reg ? 'Volver a ingresar' : 'Registrarse';
+    el.fEmail.hidden = !reg;
+    el.fPass2.hidden = !reg;
+    el.opts.hidden = reg;
+    el.notice.hidden = reg;
+    el.pass.placeholder = reg ? 'Mínimo 6 caracteres' : 'Tu contraseña';
+    el.pass.autocomplete = reg ? 'new-password' : 'current-password';
+    el.pass2.value = '';
+    clearErrors();
+    render();
+    el.user.focus();
+  }
+
+  function clearErrors(){ [el.fUser, el.fEmail, el.fPass, el.fPass2].forEach(f => f.classList.remove('error')); showMsg(''); }
+  function fail(field, text){
+    clearErrors();
+    field.classList.remove('error'); void field.offsetWidth; field.classList.add('error');
+    showMsg(text);
+    const input = field.querySelector('input'); if (input) input.focus();
+  }
+
+  function setLoading(on){
+    busy = !!on;
+    clearTimeout(watchdog);
+    if (busy) watchdog = setTimeout(() => {
+      setLoading(false);
+      showMsg('El servidor no respondió. Inténtalo de nuevo.');
+    }, REQUEST_WATCHDOG_MS);
+    render();
+  }
+
+  function setServerStatus(state, text){
+    el.dot.classList.toggle('off', state === 'off');
+    el.dot.classList.toggle('wait', state === 'wait');
+    el.online.textContent = text;
+  }
+
+  /* ---- Eventos que llegan del servidor: login (CEF_EmitEvent) ---- */
+  // login:server (bool:online, int:players)
+  function onServer(online, players){
+    clearInterval(readyTimer);
+    serverReady = online !== false;
+    if (!serverReady) return setServerStatus('off', 'Servidor sin conexión');
+    setServerStatus('on', players != null ? players + ' en línea' : 'En línea');
+  }
+
+  // login:result (int:LOGIN_RESULT_*)
+  function onResult(code){
+    setLoading(false);
+    code = Number(code);
+    if (code === 0){ showMsg('', true); showLoader('Cargando personaje', 'Preparando tus personajes…'); return; }
+
+    hideLoader();
+    const r = RESULT[code] || [null, 'Error desconocido (' + code + ').'];
+    if (code === 7) el.pass.value = '';
+    if (r[0]) fail(FIELD[r[0]], r[1]); else { clearErrors(); showMsg(r[1]); }
+    if (r[2]){ locked = true; render(); }          // el servidor va a expulsar al jugador
+  }
+
+  /* ---- Envío del login / registro ---- */
+  el.form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (busy || locked) return;
+
+    const reg = mode === 'register';
+    const user = el.user.value.trim(), pass = el.pass.value, email = el.email.value.trim();
+
+    if (!NAME_RE.test(user)) return fail(el.fUser, RESULT[1][1]);
+    if (reg && (email.length > EMAIL_MAX || !EMAIL_RE.test(email))) return fail(el.fEmail, RESULT[3][1]);
+    if (byteLen(pass) < PASS_MIN || byteLen(pass) > PASS_MAX) return fail(el.fPass, RESULT[2][1]);
+    if (reg && pass !== el.pass2.value) return fail(el.fPass2, 'Las contraseñas no coinciden.');
+    if (inGame && !serverReady) return showMsg('Conectando con el servidor, espera un momento…');
+
+    clearErrors();
+    setLoading(true);
+    lastUser = user;
+    try { el.remember.checked ? localStorage.setItem('login:user', user) : localStorage.removeItem('login:user'); } catch(_) {}
+
+    // Orden y tipos idénticos a CEF_RegisterEvent en functions.inc:
+    //   login:submit   -> (string usuario, string contraseña)
+    //   login:register -> (string usuario, string contraseña, string email)
+    if (reg) send('login:register', user, pass, email);
+    else     send('login:submit', user, pass);
+
+    if (!inGame) setTimeout(() => {                 // simulación solo en el navegador
+      if (user.toLowerCase() === 'error') return onResult(reg ? 4 : 7);
+      setLoading(false);
+      showLoader('Cargando personaje', 'Preparando tus personajes…');
+      setTimeout(() => openChars(user, MOCK_CHARS), 1100);
+    }, 900);
+  });
+
+  el.sw.addEventListener('click', () => { if (!busy && !locked) setMode(mode === 'login' ? 'register' : 'login'); });
+  el.notice.addEventListener('click', () => send('login:applications', 'LSSD'));
+  el.eye.addEventListener('click', () => {
+    const show = el.pass.type === 'password';
+    el.pass.type = show ? 'text' : 'password';
+    el.eye.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  });
+  [el.user, el.email, el.pass, el.pass2].forEach(i => i.addEventListener('input', () => { if (!busy) clearErrors(); }));
+
+  /* ---- 2. Selección de personaje ---- */
+  function toast(text){
+    el.toast.textContent = text;
+    el.toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('on'), 3200);
+  }
+
+  // char:show (int:máx. ranuras, string:cuenta) -> abre la pantalla de personajes
+  function onCharShow(max, account){
+    setLoading(false);
+    clearTimeout(CH.wd); CH.pending = null; CH.busy = false;   // sin ocultar la carga todavía
+    CH.max = Math.min(CHAR_MAX_SLOTS, Math.max(1, Number(max) || 3));
+    CH.list = Array(CH.max).fill(null);
+    CH.sel = -1;
+    el.acct.textContent = account || lastUser || '—';
+    renderList();
+    go('chars');
+    setTimeout(hideLoader, 250);                    // deja que la lista llegue antes de quitar la carga
+  }
+
+  // char:slot (int:ranura, string:nombre, string:info) -> nombre vacío = ranura libre
+  function onCharSlot(i, name, info){
+    i = Number(i);
+    if (!(i >= 0 && i < CH.max)) return;
+    CH.list[i] = name ? { name: String(name), info: String(info || '') } : null;
+    if (CH.sel < 0 && CH.list[i]){ CH.sel = i; send('char:preview', i); }
+    // Si estabas creando en esta ranura y ya quedó ocupada, vuelves a la lista.
+    if (CH.pending === 'create' && i === CH.createSlot && CH.list[i]){
+      setPending(null);
+      go('chars');
+      selectSlot(i);
+      return;
+    }
+    renderList();
+  }
+
+  // char:error (string:mensaje)
+  function onCharError(text){
+    setPending(null);
+    if (view === el.vCreate){
+      flash(el.cMsg, text);
+      el.cForm.classList.remove('shake'); void el.cForm.offsetWidth; el.cForm.classList.add('shake');
+    } else {
+      toast(text);
+    }
+  }
+
+  // char:close -> cierra la UI (el jugador ya entró al juego). La carga queda tapando hasta que se cierre.
+  function onCharClose(){
+    clearTimeout(CH.wd);
+    CH.pending = null; CH.busy = false;
+    closeUI();
+    setTimeout(hideLoader, 600);
+  }
+
+  function renderList(){
+    el.plist.textContent = '';
+    let newShown = false;
+    for (let i = 0; i < CH.max; i++){
+      const c = CH.list[i];
+      if (!c){ if (newShown) continue; newShown = true; }   // solo una tarjeta "crear" a la vez
+
+      const b = mk('button', 'pitem' + (c ? '' : ' new') + (i === CH.sel ? ' active' : ''));
+      b.type = 'button';
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', String(i === CH.sel));
+      if (c){
+        b.append(mk('span', 'p-tag', 'Personaje ' + pad2(i + 1)), mk('span', 'p-name', pretty(c.name)), mk('span', 'p-info', c.info));
+      } else {
+        const t = mk('span', 'p-txt');
+        t.append(mk('span', 'p-name', 'Crear nuevo personaje'), mk('span', 'p-info', 'Comienza una nueva identidad'));
+        b.append(mk('span', 'p-ico', '+'), t);
+      }
+      b.addEventListener('click', () => onSlotClick(i));
+      b.addEventListener('dblclick', () => { if (CH.sel === i && c) playSelected(); });
+      el.plist.appendChild(b);
+    }
+    paintStage(false);
+  }
+
+  function paintStage(anim){
+    const c = CH.list[CH.sel];
+    el.selbox.hidden = !c;
+    if (c){
+      el.selName.textContent = pretty(c.name);
+      el.selMeta.textContent = c.info || '';
+      if (anim) [el.selName, el.selMeta].forEach(n => { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); });
+    }
+    paintButtons();
+  }
+
+  function selectSlot(i){
+    if (!hasChar(i)) return;
+    const changed = CH.sel !== i;
+    CH.sel = i;
+    renderList();
+    if (changed){ paintStage(true); send('char:preview', i); }   // el servidor puede mostrar el skin de ese personaje
+  }
+
+  function onSlotClick(i){
+    if (CH.busy) return;
+    if (hasChar(i)) selectSlot(i); else openCreate(i);           // ranura libre: abre la creación
+  }
+
+  function moveSel(d){
+    const filled = CH.list.map((c, i) => c ? i : -1).filter(i => i >= 0);
+    if (!filled.length) return;
+    const pos = filled.indexOf(CH.sel);
+    selectSlot(filled[(pos < 0 ? 0 : pos + d + filled.length) % filled.length]);
+  }
+
+  // kind: null | 'select' | 'create'
+  function setPending(kind){
+    clearTimeout(CH.wd);
+    CH.pending = kind || null;
+    CH.busy = !!kind;
+    if (kind) CH.wd = setTimeout(() => onCharError('El servidor no respondió. Inténtalo de nuevo.'), REQUEST_WATCHDOG_MS);
+    if (kind === 'select') showLoader('Cargando personaje', 'Entrando al juego…');
+    else if (!kind) hideLoader();
+    paintButtons();
+  }
+
+  function paintButtons(){
+    el.play.classList.toggle('loading', CH.pending === 'select');
+    el.play.disabled = CH.busy || !hasChar(CH.sel);
+    el.playLabel.textContent = CH.pending === 'select' ? 'Entrando…' : 'Entrar al juego';
+    el.cSubmit.classList.toggle('loading', CH.pending === 'create');
+    el.cSubmit.disabled = CH.busy;
+    el.cLabel.textContent = CH.pending === 'create' ? 'Creando…' : 'Crear personaje';
+    el.cBack.disabled = CH.busy;
+    el.quit.disabled = CH.busy;
+  }
+
+  function playSelected(){
+    if (CH.busy || !hasChar(CH.sel)) return;
+    setPending('select');
+    send('char:select', CH.sel);
+    if (!inGame) setTimeout(() => {                 // simulación solo en el navegador
+      setPending(null);
+      toast('Vista previa: aquí entrarías al juego.');
+    }, 1400);
+  }
+
+  function openChars(account, list){
+    onCharShow(list.length, account);
+    list.forEach((c, i) => onCharSlot(i, c ? c.name : '', c ? c.info : ''));
+  }
+
+  /* ---- 3. Crear personaje ---- */
+  const curGender = () => { const g = el.genders.find(x => x.checked); return g && g.value === '1' ? 1 : 0; };
+
+  function openCreate(i){
+    CH.createSlot = i;
+    resetCreate();
+    go('create');
+    send('char:skin', curGender(), skin);           // el servidor muestra el skin inicial
+    setTimeout(() => el.cFirst.focus(), 260);
+  }
+
+  function backToChars(){
+    if (CH.busy) return;
+    go('chars');
+    send('char:preview', CH.sel);                   // restaura el skin del personaje seleccionado
+  }
+
+  function resetCreate(){
+    el.cForm.reset();
+    skin = 0;
+    clearCErr();
+    paintGender();
+    paintSkin(false);
+  }
+
+  function paintGender(){
+    el.segOpts.forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  }
+
+  function paintSkin(emit){
+    const g = curGender(), n = SKIN_COUNT[g];
+    el.skCount.textContent = pad2(skin + 1) + ' / ' + pad2(n);
+    el.ghost.style.setProperty('--hue', HUES[(skin + g * 3) % HUES.length]);
+    if (emit) send('char:skin', g, skin);
+  }
+
+  function stepSkin(d){
+    if (CH.busy) return;
+    const n = SKIN_COUNT[curGender()];
+    skin = (skin + d + n) % n;
+    paintSkin(true);
+  }
+
+  function clearCErr(){
+    [el.fFirst, el.fLast, el.fAge].forEach(f => f.classList.remove('error'));
+    flash(el.cMsg, '');
+  }
+
+  function failC(field, text, input){
+    clearCErr();
+    field.classList.remove('error'); void field.offsetWidth; field.classList.add('error');
+    flash(el.cMsg, text);
+    if (input) input.focus();
+  }
+
+  // El servidor valida una fecha AAAA-MM-DD; a partir de la edad se envía el 1 de enero del año correspondiente.
+  const birthFromAge = age => (new Date().getFullYear() - age) + '-01-01';
+
+  el.cForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (CH.busy) return;
+
+    const first = capitalize(el.cFirst.value.trim()), last = capitalize(el.cLast.value.trim());
+    const age = parseInt(el.cAge.value, 10);
+    const gender = curGender();
+
+    if (!CHAR_NAME_RE.test(first)) return failC(el.fFirst, 'El nombre debe tener entre 2 y 20 letras, sin espacios ni tildes.', el.cFirst);
+    if (!CHAR_NAME_RE.test(last)) return failC(el.fLast, 'El apellido debe tener entre 2 y 20 letras, sin espacios ni tildes.', el.cLast);
+    if (!(age >= CHAR_MIN_AGE && age <= CHAR_MAX_AGE)) return failC(el.fAge, 'La edad debe estar entre ' + CHAR_MIN_AGE + ' y ' + CHAR_MAX_AGE + ' años.', el.cAge);
+
+    clearCErr();
+    setPending('create');
+    // char:create (int:ranura, string:nombre, string:apellido, int:sexo 0=hombre 1=mujer, string:fecha AAAA-MM-DD, int:apariencia)
+    send('char:create', CH.createSlot, first, last, gender, birthFromAge(age), skin);
+
+    if (!inGame) setTimeout(() => {                 // simulación solo en el navegador
+      onCharSlot(CH.createSlot, first + '_' + last, gender ? 'Mujer' : 'Hombre');
+      toast('Vista previa: personaje creado.');
+    }, 1000);
+  });
+
+  const onCreateInput = () => { if (!CH.busy) clearCErr(); };
+  el.cFirst.addEventListener('input', () => { el.cFirst.value = el.cFirst.value.replace(/[^A-Za-z]/g, ''); onCreateInput(); });
+  el.cLast.addEventListener('input', () => { el.cLast.value = el.cLast.value.replace(/[^A-Za-z]/g, ''); onCreateInput(); });
+  el.cAge.addEventListener('input', () => { el.cAge.value = el.cAge.value.replace(/\D/g, ''); onCreateInput(); });
+  el.genders.forEach(g => g.addEventListener('change', () => { skin = 0; paintGender(); paintSkin(true); }));
+  el.skPrev.addEventListener('click', () => stepSkin(-1));
+  el.skNext.addEventListener('click', () => stepSkin(1));
+  el.cBack.addEventListener('click', backToChars);
+  el.play.addEventListener('click', playSelected);
+  el.quit.addEventListener('click', () => { if (!CH.busy) send('char:quit'); });
+
+  /* ---- Teclado ---- */
+  document.addEventListener('keydown', e => {
+    const t = e.target, typing = t && t.tagName === 'INPUT' && t.type !== 'radio' && t.type !== 'checkbox';
+    if (view === el.vChars){
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); moveSel(1); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); moveSel(-1); }
+      else if (e.key === 'Enter'){ e.preventDefault(); playSelected(); }
+    } else if (view === el.vCreate){
+      if (e.key === 'Escape'){ e.preventDefault(); backToChars(); }
+      else if (!typing && e.key === 'ArrowRight'){ e.preventDefault(); stepSkin(1); }
+      else if (!typing && e.key === 'ArrowLeft'){ e.preventDefault(); stepSkin(-1); }
+    }
+  });
+
+  /* ---- Inicio ---- */
+  paintGender();
+  paintSkin(false);
+
+  let saved = ''; try { saved = localStorage.getItem('login:user') || ''; } catch(_) {}
+  if (saved){ el.user.value = saved; el.remember.checked = true; el.pass.focus(); } else { el.user.focus(); }
+
+  /* ---- Conexión con el juego o vista previa en navegador ---- */
+  function connect(){
+    inGame = true;
+    window.cef.on('login:server', onServer);
+    window.cef.on('login:result', onResult);
+    window.cef.on('char:show', onCharShow);
+    window.cef.on('char:slot', onCharSlot);
+    window.cef.on('char:error', onCharError);
+    window.cef.on('char:close', onCharClose);
+
+    // Avisa al servidor de que la UI está lista (Login_OnReady). Se repite hasta recibir login:server;
+    // el servidor ignora los duplicados, así que no hay riesgo si llega más de uno.
+    let tries = 0;
+    const announce = () => {
+      if (serverReady) return clearInterval(readyTimer);
+      if (++tries > READY_MAX_TRIES){
+        clearInterval(readyTimer);
+        return setServerStatus('off', 'Sin respuesta del servidor');
+      }
+      window.cef.emit('login:ready');
+    };
+    announce();
+    readyTimer = setInterval(announce, READY_RETRY_MS);
+  }
+
+  function preview(){
+    document.body.classList.add('preview');
+    onServer(true, 128);
+    // Atajos para revisar pantallas sin el servidor: index.html#personajes, #crear o #carga
+    const h = location.hash.replace('#', '');
+    if (h === 'personajes' || h === 'crear'){
+      openChars('Vista previa', MOCK_CHARS);
+      if (h === 'crear') openCreate(1);
+    } else if (h === 'carga'){
+      showLoader('Cargando personaje', 'Preparando tus personajes…');
+    }
+  }
+
+  // window.cef puede inyectarse unos ms después de cargar la página: se espera antes de asumir "navegador".
+  const hasCef = () => !!(window.cef && typeof window.cef.emit === 'function' && typeof window.cef.on === 'function');
+  let waited = 0;
+  (function waitForCef(){
+    if (hasCef()) return connect();
+    if ((waited += 50) >= 1500) return preview();
+    setTimeout(waitForCef, 50);
+  })();
+})();
+</script>
+</body>
+</html>

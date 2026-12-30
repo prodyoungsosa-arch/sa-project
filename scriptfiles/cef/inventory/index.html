@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inventario</title>
+<style>
+/* =========================================================
+   INVENTARIO - panel lateral (todo escala con rem: 1rem = 16px a 1080p)
+   ========================================================= */
+
+:root {
+    --bg: #131415;
+    --cell: #181b20;
+    --cell-h: #20252c;
+    --accent: #a52b2a;
+    --accent-hi: #cf4240;
+    --accent-txt: #e0605d;
+    --accent-soft: rgba(165, 43, 42, .22);
+    --line: rgba(255, 255, 255, .06);
+    --line-2: rgba(255, 255, 255, .13);
+    --txt: #e8e9ee;
+    --mut: #7d8190;
+    --danger: #ff5367;
+    --ok: #46d98a;
+    --r-common: #9aa0ad;
+    --r-uncommon: #5fd99b;
+    --r-rare: #52b4f0;
+    --r-epic: #b78cf2;
+    --r-legendary: #f2b84b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+
+html { font-size: calc(100vh / 67.5); }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: var(--txt);
+    font-family: "Bahnschrift", "Segoe UI", Arial, sans-serif;
+    cursor: default;
+}
+
+/* fondo de ejemplo: en el juego ponelo transparent */
+body { background: linear-gradient(180deg, #2b3340 0%, #1a1e26 55%, #14161b 100%); }
+
+input { font-family: inherit; -webkit-user-select: text; user-select: text; }
+button { font-family: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+kbd {
+    display: inline-block;
+    padding: .05rem .38rem;
+    font: 700 .62rem/1.3 "Bahnschrift", "Segoe UI", Arial, sans-serif;
+    color: var(--txt);
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid var(--line-2);
+    border-radius: .15rem;
+}
+
+/* ---------- Contenedor ---------- */
+
+#app { position: fixed; inset: 0; transition: opacity .15s ease; }
+#app.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+
+#app::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .18) 70%, rgba(0, 0, 0, .1));
+    pointer-events: none;
+}
+
+.shade {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 42rem;
+    background: linear-gradient(90deg, #131415 0, #131415 86%, rgba(19, 20, 21, 0) 100%);
+    box-shadow: 1px 0 0 var(--line);
+}
+
+.panel {
+    position: absolute;
+    left: 5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 31rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+}
+
+#app:not(.hidden) .panel { animation: panelIn .22s ease-out; }
+
+@keyframes panelIn {
+    from { opacity: 0; transform: translate(-1.6rem, -50%); }
+    to   { opacity: 1; transform: translate(0, -50%); }
+}
+
+/* ---------- Cabecera ---------- */
+
+.head { display: flex; flex-direction: column; gap: .35rem; }
+
+.eyebrow { color: var(--accent-txt); font-size: .68rem; font-weight: 700; letter-spacing: .3rem; text-transform: uppercase; }
+
+.head h1 { font-size: 1.7rem; font-weight: 300; letter-spacing: .34rem; }
+
+.rule {
+    display: block;
+    margin-top: .55rem;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0, var(--accent) 3rem, var(--line-2) 3rem, transparent);
+}
+
+/* ---------- Bolsillos + equipo ---------- */
+
+.cols { display: flex; gap: 2.2rem; }
+.col-bags, .col-equip { flex: none; }
+
+.sec-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: .7rem;
+    color: var(--mut);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .3rem;
+}
+
+.sec-title .count { letter-spacing: .1rem; color: var(--txt); opacity: .7; }
+
+.grid { display: grid; grid-template-columns: repeat(4, 5rem); gap: .45rem; }
+.equip { display: flex; flex-direction: column; gap: .45rem; width: 5rem; }
+
+/* ---------- Slots ---------- */
+
+.slot {
+    --rc: var(--r-common);
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cell);
+    border: 1px solid var(--line);
+    border-radius: .2rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+    overflow: hidden;
+    cursor: pointer;
+    transition: background .1s, border-color .1s, opacity .12s;
+}
+
+.slot:hover { background: var(--cell-h); border-color: var(--line-2); }
+
+.r-common    { --rc: var(--r-common); }
+.r-uncommon  { --rc: var(--r-uncommon); }
+.r-rare      { --rc: var(--r-rare); }
+.r-epic      { --rc: var(--r-epic); }
+.r-legendary { --rc: var(--r-legendary); }
+
+.slot.has {
+    background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--rc) 16%, transparent), transparent 72%), var(--cell);
+}
+
+/* barra de rareza a la derecha */
+.slot.has::after {
+    content: "";
+    position: absolute;
+    right: .28rem;
+    top: .55rem;
+    bottom: .55rem;
+    width: .14rem;
+    border-radius: 1px;
+    background: var(--rc);
+    opacity: .85;
+    pointer-events: none;
+}
+
+.slot.sel {
+    border-color: var(--accent-hi);
+    background: radial-gradient(circle at 50% 60%, rgba(165, 43, 42, .35), transparent 75%), var(--cell);
+    box-shadow: 0 0 0 1px var(--accent-hi) inset, 0 0 1.5rem rgba(165, 43, 42, .35);
+}
+
+.slot .ico {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: color-mix(in srgb, var(--rc) 55%, #fff);
+    pointer-events: none;
+}
+
+.slot .ico img {
+    width: 92%;
+    height: 92%;
+    object-fit: contain;
+    filter: drop-shadow(0 .2rem .25rem rgba(0, 0, 0, .6));
+    transition: transform .14s ease;
+}
+
+.slot:hover .ico img { transform: scale(1.08); }
+
+.fb { font-size: 1.6rem; font-weight: 700; opacity: .85; }
+
+.slot .qty {
+    position: absolute;
+    z-index: 2;
+    left: .4rem;
+    bottom: .25rem;
+    font-size: .68rem;
+    font-weight: 700;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+
+.slot .key {
+    position: absolute;
+    z-index: 2;
+    left: .4rem;
+    top: .25rem;
+    font-size: .58rem;
+    font-weight: 700;
+    color: var(--accent-txt);
+    opacity: .9;
+    pointer-events: none;
+}
+
+.slot .ph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .4;
+    pointer-events: none;
+    font-size: .5rem;
+    font-weight: 700;
+    letter-spacing: .18rem;
+    color: var(--mut);
+    text-align: center;
+    line-height: 1.5;
+}
+
+.slot.has .ph { display: none; }
+.slot.dim { opacity: .2; }
+.slot.dragging .ico, .slot.dragging .qty { opacity: .25; }
+.slot.drop-ok  { border-color: var(--ok);     background: rgba(70, 217, 138, .12); }
+.slot.drop-bad { border-color: var(--danger); background: rgba(255, 83, 103, .12); }
+.slot.shake { animation: shake .26s; }
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-.3rem); }
+    75% { transform: translateX(.3rem); }
+}
+
+/* ---------- Detalle (alto fijo: nada salta al seleccionar) ---------- */
+
+.detail {
+    height: 19.4rem;
+    padding: 1rem 1.1rem;
+    background: var(--cell);
+    border: 1px solid var(--line);
+    border-left: .2rem solid var(--accent);
+}
+
+.detail-empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .3rem;
+    color: var(--mut);
+    font-size: .8rem;
+    letter-spacing: .12rem;
+}
+
+.detail-empty small { font-size: .65rem; opacity: .6; letter-spacing: .1rem; }
+
+.detail-body { --rc: var(--r-common); display: flex; flex-direction: column; gap: .75rem; }
+
+.d-top { display: flex; gap: .9rem; align-items: center; }
+
+.d-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.6rem;
+    height: 4.6rem;
+    border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent);
+    background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--rc) 22%, transparent), var(--bg) 80%);
+    color: color-mix(in srgb, var(--rc) 55%, #fff);
+}
+
+.d-icon span { display: grid; place-items: center; width: 100%; height: 100%; }
+.d-icon img { width: 94%; height: 94%; object-fit: contain; }
+
+.d-info h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: .04rem; margin-bottom: .45rem; }
+
+.tags { display: flex; gap: .4rem; }
+
+.tag {
+    padding: .14rem .5rem;
+    font-size: .58rem;
+    font-weight: 700;
+    letter-spacing: .14rem;
+    color: var(--mut);
+    border: 1px solid var(--line-2);
+    border-radius: .1rem;
+}
+
+.tag-r {
+    color: var(--rc);
+    border-color: color-mix(in srgb, var(--rc) 50%, transparent);
+    background: color-mix(in srgb, var(--rc) 10%, transparent);
+}
+
+.d-desc { min-height: 2.2rem; color: #a4a8b6; font-size: .74rem; line-height: 1.5; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stats > div { display: flex; flex-direction: column; gap: .15rem; padding: .45rem 0; }
+.stats span { color: var(--mut); font-size: .52rem; font-weight: 700; letter-spacing: .2rem; }
+.stats b { font-size: .8rem; font-weight: 600; }
+
+.qty-box { display: flex; align-items: center; justify-content: space-between; }
+.lbl { color: var(--mut); font-size: .58rem; font-weight: 700; letter-spacing: .25rem; }
+.qty-ctl { display: flex; gap: .25rem; }
+
+.qty-ctl button {
+    width: 1.8rem;
+    height: 1.8rem;
+    color: var(--txt);
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: .12rem;
+    font-size: .95rem;
+    transition: .1s;
+}
+
+.qty-ctl button:hover { border-color: var(--accent-hi); color: var(--accent-txt); }
+.qty-ctl .qmax { width: 2.6rem; font-size: .6rem; font-weight: 700; letter-spacing: .1rem; }
+
+.qty-ctl input {
+    width: 3.2rem;
+    height: 1.8rem;
+    text-align: center;
+    color: var(--txt);
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: .12rem;
+    outline: 0;
+    font-size: .82rem;
+    font-weight: 600;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.qty-ctl input:focus { border-color: var(--accent-hi); }
+.qty-ctl input::-webkit-outer-spin-button,
+.qty-ctl input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.actions { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .4rem; }
+
+.btn {
+    padding: .62rem .3rem;
+    color: var(--txt);
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: .12rem;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .22rem;
+    transition: .12s;
+}
+
+.btn:hover { background: var(--cell-h); }
+.btn:active { transform: translateY(1px); }
+.btn-main { color: #fff; background: var(--accent); border-color: var(--accent); }
+.btn-main:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+.btn-danger:hover { color: var(--accent-txt); border-color: var(--accent-hi); background: rgba(165, 43, 42, .14); }
+
+/* ---------- Pie ---------- */
+
+.foot { display: flex; align-items: center; gap: .8rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+
+.money { display: flex; align-items: baseline; gap: .35rem; min-width: 7.5rem; }
+.money span { color: var(--ok); font-size: .85rem; font-weight: 700; }
+.money b { font-size: 1.05rem; font-weight: 600; letter-spacing: .06rem; }
+
+.search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .4rem .6rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: .12rem;
+    transition: .12s;
+}
+
+.search:focus-within { border-color: var(--accent-hi); }
+.search svg { width: .85rem; height: .85rem; fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; }
+.search input { flex: 1; min-width: 0; color: var(--txt); background: transparent; border: 0; outline: 0; font-size: .75rem; }
+.search input::placeholder { color: var(--mut); letter-spacing: .1rem; }
+
+.btn-close {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .8rem;
+    color: var(--accent-txt);
+    background: transparent;
+    border: 1px solid rgba(207, 66, 64, .55);
+    border-radius: .12rem;
+    font-size: .6rem;
+    font-weight: 700;
+    letter-spacing: .22rem;
+    transition: .12s;
+}
+
+.btn-close:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-close kbd { color: inherit; border-color: currentColor; background: transparent; letter-spacing: 0; }
+
+.hint {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1.1rem;
+    margin-top: -.6rem;
+    color: var(--mut);
+    font-size: .58rem;
+    letter-spacing: .08rem;
+    opacity: .75;
+}
+
+/* ---------- Tooltip / menu / toasts / ghost ---------- */
+
+.tooltip {
+    --rc: var(--r-common);
+    position: fixed;
+    z-index: 50;
+    min-width: 13rem;
+    max-width: 18rem;
+    padding: .75rem .9rem;
+    background: rgba(19, 20, 21, .98);
+    border: 1px solid var(--line-2);
+    border-left: .2rem solid var(--rc);
+    border-radius: .15rem;
+    box-shadow: 0 .8rem 2rem rgba(0, 0, 0, .6);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .1s;
+}
+
+.tooltip.show { opacity: 1; }
+.tooltip .t-name { font-size: .9rem; font-weight: 600; }
+.tooltip .t-sub  { margin: .15rem 0 .45rem; font-size: .58rem; font-weight: 700; letter-spacing: .15rem; color: var(--rc); }
+.tooltip .t-desc { font-size: .72rem; line-height: 1.45; color: #a4a8b6; }
+.tooltip .t-meta { display: flex; justify-content: space-between; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid var(--line); font-size: .65rem; color: var(--mut); }
+
+.ctx {
+    position: fixed;
+    z-index: 60;
+    min-width: 10.5rem;
+    padding: .25rem;
+    background: rgba(19, 20, 21, .98);
+    border: 1px solid var(--line-2);
+    border-radius: .15rem;
+    box-shadow: 0 1rem 2.2rem rgba(0, 0, 0, .6);
+    display: none;
+}
+
+.ctx.show { display: block; }
+
+.ctx button {
+    display: block;
+    width: 100%;
+    padding: .5rem .7rem;
+    text-align: left;
+    color: var(--txt);
+    background: transparent;
+    border: 0;
+    border-radius: .1rem;
+    font-size: .75rem;
+    letter-spacing: .04rem;
+}
+
+.ctx button:hover { background: var(--accent-soft); color: #fff; }
+.ctx button.dng:hover { color: var(--danger); background: rgba(255, 83, 103, .12); }
+
+.toasts {
+    position: fixed;
+    left: 50%;
+    top: 3rem;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.toast {
+    padding: .55rem 1.1rem;
+    background: rgba(19, 20, 21, .98);
+    border: 1px solid var(--line-2);
+    border-left: .2rem solid var(--accent-hi);
+    border-radius: .15rem;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .04rem;
+    box-shadow: 0 .8rem 2rem rgba(0, 0, 0, .5);
+    animation: toastIn .2s ease;
+}
+
+.toast.ok  { border-left-color: var(--ok); }
+.toast.err { border-left-color: var(--danger); }
+.toast.out { opacity: 0; transform: translateY(-.5rem); transition: .25s; }
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-.6rem); }
+    to   { opacity: 1; transform: none; }
+}
+
+.ghost {
+    position: fixed;
+    z-index: 80;
+    left: 0;
+    top: 0;
+    width: 4.6rem;
+    height: 4.6rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(19, 20, 21, .94);
+    border: 1px solid var(--accent-hi);
+    border-radius: .15rem;
+    box-shadow: 0 .8rem 1.6rem rgba(0, 0, 0, .55);
+    color: #fff;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+.ghost.show { display: flex; }
+.ghost img { width: 92%; height: 92%; object-fit: contain; }
+.ghost .qty { position: absolute; left: .4rem; bottom: .2rem; font-size: .68rem; font-weight: 700; text-shadow: 0 1px 3px #000; }
+</style>
+</head>
+<body>
+    <div id="app">
+        <div class="shade"></div>
+
+        <aside class="panel">
+            <header class="head">
+                <span class="eyebrow">Brian Lopez</span>
+                <h1>INVENTARIO</h1>
+                <i class="rule"></i>
+            </header>
+
+            <section>
+                <div class="cols">
+                    <div class="col-bags">
+                        <div class="sec-title"><span>BOLSILLOS</span><span class="count" id="count">0/16</span></div>
+                        <div class="grid" id="grid"></div>
+                    </div>
+                    <div class="col-equip">
+                        <div class="sec-title"><span>EQUIPO</span></div>
+                        <div class="equip" id="equip"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="detail">
+                <div class="detail-empty" id="detailEmpty">
+                    <span>Selecciona un objeto</span>
+                    <small>para ver su detalle</small>
+                </div>
+
+                <div class="detail-body" id="detailBody" hidden>
+                    <div class="d-top">
+                        <div class="d-icon"><span id="dIcon"></span></div>
+                        <div class="d-info">
+                            <h3 id="dName"></h3>
+                            <div class="tags">
+                                <span class="tag tag-r" id="dRarity"></span>
+                                <span class="tag" id="dCat"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="d-desc" id="dDesc"></p>
+                    <div class="stats">
+                        <div><span>CANTIDAD</span><b id="dAmount"></b></div>
+                        <div><span>TAMAÑO</span><b id="dSize"></b></div>
+                        <div><span>UNIDAD</span><b id="dUnit"></b></div>
+                    </div>
+
+                    <div class="qty-box" id="qtyBox">
+                        <span class="lbl">CANTIDAD</span>
+                        <div class="qty-ctl">
+                            <button type="button" id="qMinus">−</button>
+                            <input id="qty" type="number" min="1" value="1" />
+                            <button type="button" id="qPlus">+</button>
+                            <button type="button" id="qMax" class="qmax">MAX</button>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button type="button" class="btn btn-main" id="btnUse">USAR</button>
+                        <button type="button" class="btn" id="btnGive">DAR</button>
+                        <button type="button" class="btn btn-danger" id="btnDrop">TIRAR</button>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="foot">
+                <div class="money"><span>$</span><b id="money">0</b></div>
+                <div class="search">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="search" type="text" placeholder="Buscar" autocomplete="off" />
+                </div>
+                <button type="button" class="btn-close" id="btnClose">CERRAR <kbd>ESC</kbd></button>
+            </footer>
+
+            <div class="hint">
+                <span><kbd>1</kbd>–<kbd>9</kbd> sacar</span>
+                <span><kbd>Doble clic</kbd> usar</span>
+                <span><kbd>Arrastrar</kbd> mover</span>
+                <span><kbd>Clic der.</kbd> menu</span>
+                <span><kbd>I</kbd> <kbd>Esc</kbd> <kbd>Clic fuera</kbd> cerrar</span>
+            </div>
+        </aside>
+    </div>
+
+    <div id="tooltip" class="tooltip"></div>
+    <div id="ctx" class="ctx"></div>
+    <div id="ghost" class="ghost"></div>
+    <div id="toasts" class="toasts"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ---------- datos ----------
+       Slots 0-15 = bolsillos | 16 = mano derecha | 17 = mano izquierda | 18 = espalda
+       Item: n nombre, c categoria, r rareza, m modelo GTA SA (miniatura), s stack maximo,
+             u unidad, w arma (no se divide), big objeto grande (solo manos), d descripcion */
+    var BAG = 16, RH = 16, LH = 17, BACK = 18, TOTAL = 19;
+    var IMG = 'https://gtastuff.namecdsl.xyz/thumbnails/{m}.png';
+    var RARITY = { common: 'COMUN', uncommon: 'POCO COMUN', rare: 'RARO', epic: 'EPICO', legendary: 'LEGENDARIO' };
+    var EQUIP = [
+        { slot: RH, label: 'MANO<br>DERECHA' },
+        { slot: LH, label: 'MANO<br>IZQUIERDA' },
+        { slot: BACK, label: 'ESPALDA' }
+    ];
+
+    var ITEMS = {
+        3:  { n: 'Porra',               c: 'Arma blanca',   r: 'common',   m: 334,   s: 1, u: 'unidades', d: 'Arma cuerpo a cuerpo. Se lleva en la mano.' },
+        4:  { n: 'Cuchillo',            c: 'Arma blanca',   r: 'common',   m: 335,   s: 1, u: 'unidades', d: 'Arma cuerpo a cuerpo. Se lleva en la mano.' },
+        8:  { n: 'Katana',              c: 'Arma blanca',   r: 'rare',     m: 339,   s: 1, u: 'unidades', d: 'Arma cuerpo a cuerpo. Se lleva en la mano.' },
+        16: { n: 'Granada',             c: 'Explosivo',     r: 'epic',     m: 342,   s: 5, u: 'unidades', d: 'Objeto arrojadizo. Manejalo con cuidado.' },
+        19: { n: 'Colt M1911',          c: 'Arma de fuego', r: 'rare',     m: 346,   s: 1, u: 'balas', w: 1, d: 'Arma de fuego. La cantidad indica las balas cargadas.' },
+        21: { n: 'Desert Eagle',        c: 'Arma de fuego', r: 'rare',     m: 348,   s: 1, u: 'balas', w: 1, d: 'Arma de fuego. La cantidad indica las balas cargadas.' },
+        27: { n: 'AK47',                c: 'Arma de fuego', r: 'epic',     m: 355,   s: 1, u: 'balas', w: 1, d: 'Arma de fuego. La cantidad indica las balas cargadas.' },
+        37: { n: 'Extintor',            c: 'Herramienta',   r: 'common',   m: 366,   s: 1, u: 'unidades', d: 'Herramienta de uso comun.' },
+        43: { n: 'Marihuana',           c: 'Sustancia',     r: 'uncommon',          s: 100, u: 'gramos', d: 'Sustancia ilegal o controlada. La cantidad se mide en unidades.' },
+        50: { n: 'Telefono S10',        c: 'Electronico',   r: 'uncommon', m: 18865, s: 1, u: 'unidades', d: 'Dispositivo electronico.' },
+        53: { n: 'Botiquin',            c: 'Medico',        r: 'rare',     m: 11736, s: 5, u: 'unidades', d: 'Material de primeros auxilios.' },
+        65: { n: 'Cerveza',             c: 'Bebida',        r: 'common',   m: 1544,  s: 6, u: 'unidades', d: 'Bebida. Consumir con moderacion.' },
+        66: { n: 'Chaleco balistico',   c: 'Armadura',      r: 'rare',     m: 19515, s: 1, u: 'unidades', d: 'Proteccion corporal.' },
+        86: { n: 'Mochila',             c: 'Contenedor',    r: 'epic',     m: 3026,  s: 1, u: 'unidades', big: 1, d: 'Objeto grande: se lleva en las manos o en la espalda.' }
+    };
+
+    var S = [];                       // contenido de cada slot: { id, n } o null
+    for (var k = 0; k < TOTAL; k++) S.push(null);
+    var sel = -1, open = true, search = '', money = 125430, drag = null, shownAt = Date.now();
+
+    /* ---------- helpers ---------- */
+    function $(q) { return document.querySelector(q); }
+    function $$(q) { return Array.prototype.slice.call(document.querySelectorAll(q)); }
+    function def(id) { return ITEMS[id] || { n: 'Objeto #' + id, c: 'Varios', r: 'common', s: 1, u: 'unidades', d: 'Objeto desconocido.' }; }
+    function slotEls(i) { return $$('.slot[data-slot="' + i + '"]'); }
+    function slotOf(el) { var s = el && el.closest ? el.closest('.slot') : null; return s ? +s.getAttribute('data-slot') : -1; }
+    function canPlace(to, id) { return to !== BACK && (to >= RH || !def(id).big); }
+    function freeBag() { for (var i = 0; i < BAG; i++) if (!S[i]) return i; return -1; }
+    function useLabel(i) { return i < BAG ? 'SACAR' : i === BACK ? 'QUITAR' : 'GUARDAR'; }
+
+    function icon(id) {
+        var d = def(id);
+        return d.m
+            ? '<img src="' + IMG.replace('{m}', d.m) + '" alt="" data-i="' + d.n[0] + '" draggable="false">'
+            : '<b class="fb">' + d.n[0] + '</b>';
+    }
+
+    // si la miniatura no carga, se muestra la inicial del objeto
+    document.addEventListener('error', function (e) {
+        if (e.target.tagName === 'IMG') e.target.outerHTML = '<b class="fb">' + e.target.getAttribute('data-i') + '</b>';
+    }, true);
+
+    function toast(text, type) {
+        var el = document.createElement('div');
+        el.className = 'toast' + (type === 1 ? ' ok' : type === 2 ? ' err' : '');
+        el.textContent = text;
+        $('#toasts').appendChild(el);
+        setTimeout(function () { el.classList.add('out'); }, 2200);
+        setTimeout(function () { el.remove(); }, 2600);
+    }
+
+    /* ---------- mover (reglas de colocacion) ---------- */
+    function move(a, b, amt) {
+        if (a === b || a === BACK || b === BACK || !S[a]) return false;
+        var s = S[a], d = def(s.id), t = S[b], split = d.s > 1 && !d.w;
+        if (!amt || amt > s.n) amt = s.n;
+        if (!canPlace(b, s.id)) return false;
+
+        if (!t) {                                   // slot vacio
+            if (split && amt > d.s) amt = d.s;
+            S[b] = { id: s.id, n: amt };
+            s.n -= amt;
+        } else if (t.id === s.id && split) {        // apilar
+            var room = d.s - t.n;
+            if (room <= 0) return false;
+            amt = Math.min(amt, room);
+            t.n += amt;
+            s.n -= amt;
+        } else {                                    // intercambiar
+            if (amt !== s.n || !canPlace(a, t.id)) return false;
+            S[a] = t; S[b] = s;
+            return true;
+        }
+        if (s.n <= 0) S[a] = null;
+        return true;
+    }
+
+    /* ---------- render ---------- */
+    function build() {
+        var html = '';
+        for (var i = 0; i < BAG; i++) html += '<div class="slot" data-slot="' + i + '"></div>';
+        $('#grid').innerHTML = html;
+        $('#equip').innerHTML = EQUIP.map(function (e) { return '<div class="slot" data-slot="' + e.slot + '"></div>'; }).join('');
+    }
+
+    function renderSlot(i) {
+        var s = S[i], d = s && def(s.id);
+        var eq = EQUIP.filter(function (e) { return e.slot === i; })[0];
+        slotEls(i).forEach(function (el) {
+            el.className = 'slot' + (s ? ' has r-' + d.r : '') + (sel === i ? ' sel' : '') +
+                (s && search && d.n.toLowerCase().indexOf(search) < 0 ? ' dim' : '') +
+                (drag && drag.on && drag.from === i ? ' dragging' : '');
+            el.innerHTML =
+                '<span class="key">' + (i < 9 ? i + 1 : '') + '</span>' +
+                '<span class="ico">' + (s ? icon(s.id) : '') + '</span>' +
+                '<span class="qty">' + (s && s.n > 1 ? 'x' + s.n : '') + '</span>' +
+                (eq ? '<span class="ph">' + eq.label + '</span>' : '');
+        });
+    }
+
+    function renderDetail() {
+        var s = S[sel], body = $('#detailBody');
+        $('#detailEmpty').hidden = !!s;
+        body.hidden = !s;
+        if (!s) return;
+        var d = def(s.id);
+        body.className = 'detail-body r-' + d.r;
+        $('#dIcon').innerHTML = icon(s.id);
+        $('#dName').textContent = d.n;
+        $('#dRarity').textContent = RARITY[d.r];
+        $('#dCat').textContent = d.c;
+        $('#dDesc').textContent = d.d;
+        $('#dAmount').textContent = s.n;
+        $('#dSize').textContent = d.big ? 'Grande' : 'Normal';
+        $('#dUnit').textContent = d.u;
+        $('#qtyBox').style.display = s.n > 1 ? '' : 'none';
+        $('#btnUse').textContent = useLabel(sel);
+        $('#btnGive').style.opacity = sel === RH ? '' : '.45';
+        setQty(getQty());
+    }
+
+    function renderAll() {
+        for (var i = 0; i < TOTAL; i++) renderSlot(i);
+        var n = 0; for (var j = 0; j < BAG; j++) if (S[j]) n++;
+        $('#count').textContent = n + '/' + BAG;
+        $('#money').textContent = String(Math.floor(money)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        renderDetail();
+    }
+
+    function select(i) { sel = i; $('#qty').value = 1; renderAll(); }
+
+    /* ---------- cantidad ---------- */
+    function getQty() {
+        var v = parseInt($('#qty').value, 10) || 1, s = S[sel];
+        return Math.max(1, s ? Math.min(v, s.n) : v);
+    }
+    function setQty(v) { $('#qty').value = Math.max(1, Math.min(S[sel] ? S[sel].n : 1, v | 0)); }
+
+    /* ---------- acciones ---------- */
+    function doMove(a, b, amt) {
+        if (a === b) return;
+        var before = sel;
+        if (!move(a, b, amt)) {
+            slotEls(b).forEach(function (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); });
+            toast('No puedes mover eso ahi', 2);
+            return;
+        }
+        if (before === a) sel = S[a] ? a : b;
+        renderAll();
+    }
+
+    // USAR: del bolsillo a una mano, de la mano al bolsillo
+    function use(i) {
+        var s = S[i];
+        if (!s) return;
+        if (i === BACK) { toast('No puedes quitar la espalda', 2); return; }
+        if (i < BAG) {
+            var hand = !S[RH] ? RH : !S[LH] ? LH : -1;
+            if (hand < 0) { toast('Tienes las manos ocupadas', 2); return; }
+            doMove(i, hand, s.n);
+        } else {
+            var f = freeBag();
+            if (f < 0 || def(s.id).big) { toast('No hay lugar en los bolsillos', 2); return; }
+            doMove(i, f, s.n);
+        }
+    }
+
+    function remove(i, amt, verb) {
+        var s = S[i];
+        if (!s) return;
+        amt = Math.max(1, Math.min(s.n, amt));
+        toast(verb + ' ' + amt + 'x ' + def(s.id).n, 1);
+        s.n -= amt;
+        if (s.n <= 0) S[i] = null;
+        renderAll();
+    }
+
+    function drop(i, amt) { remove(i, amt, 'Tiraste'); }
+    function give(i, amt) {
+        if (i !== RH) { toast('Pasa el objeto a la mano derecha para poder darlo', 2); return; }
+        remove(i, amt, 'Diste');
+    }
+
+    /* ---------- tooltip ---------- */
+    var tip = $('#tooltip');
+
+    function showTip(i, x, y) {
+        var s = S[i];
+        if (!s || (drag && drag.on)) { hideTip(); return; }
+        var d = def(s.id);
+        tip.className = 'tooltip show r-' + d.r;
+        tip.innerHTML = '<div class="t-name"></div><div class="t-sub"></div><div class="t-desc"></div>' +
+                        '<div class="t-meta"><span></span><span></span></div>';
+        tip.children[0].textContent = d.n;
+        tip.children[1].textContent = RARITY[d.r] + '  ·  ' + d.c.toUpperCase();
+        tip.children[2].textContent = d.d;
+        tip.children[3].children[0].textContent = d.big ? 'Objeto grande' : 'Cabe en bolsillo';
+        tip.children[3].children[1].textContent = s.n > 1 ? 'Cantidad: ' + s.n : '';
+        place(tip, x, y, 18);
+    }
+
+    function place(el, x, y, pad) {
+        var w = el.offsetWidth, h = el.offsetHeight, l = x + pad, t = y + pad;
+        if (l + w > innerWidth - 8) l = x - w - pad;
+        if (t + h > innerHeight - 8) t = y - h - pad;
+        el.style.left = Math.max(8, l) + 'px';
+        el.style.top = Math.max(8, t) + 'px';
+    }
+
+    function hideTip() { tip.className = 'tooltip'; }
+
+    /* ---------- menu contextual ---------- */
+    var ctx = $('#ctx');
+
+    function openCtx(i, x, y) {
+        var s = S[i];
+        if (!s) return;
+        select(i);
+        hideTip();
+        ctx.innerHTML = '';
+        function add(label, fn, cls) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = cls || '';
+            b.textContent = label;
+            b.onclick = function () { closeCtx(); fn(); };
+            ctx.appendChild(b);
+        }
+        add(useLabel(i), function () { use(i); });
+        if (i === RH) add('Dar a cercano', function () { give(i, getQty()); });
+        add('Tirar', function () { drop(i, getQty()); }, 'dng');
+        if (i < BAG && !S[RH]) add('A mano derecha', function () { doMove(i, RH, getQty()); });
+        if (i < BAG && !S[LH]) add('A mano izquierda', function () { doMove(i, LH, getQty()); });
+        if (i >= RH && i !== BACK && freeBag() >= 0 && !def(s.id).big) add('A bolsillo', function () { doMove(i, freeBag(), getQty()); });
+        ctx.className = 'ctx show';
+        place(ctx, x, y, 6);
+    }
+
+    function closeCtx() { ctx.className = 'ctx'; }
+    function ctxOpen() { return ctx.classList.contains('show'); }
+
+    /* ---------- arrastrar ---------- */
+    var ghost = $('#ghost');
+
+    function endDrag() {
+        ghost.className = 'ghost';
+        $$('.drop-ok, .drop-bad').forEach(function (el) { el.classList.remove('drop-ok', 'drop-bad'); });
+        if (drag && drag.on) renderSlot(drag.from);
+    }
+
+    document.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        if (e.target.closest('#ctx')) return;
+        closeCtx();
+        var i = slotOf(e.target);
+        if (i >= 0) drag = { from: i, x: e.clientX, y: e.clientY, on: false };
+    });
+
+    document.addEventListener('mousemove', function (e) {
+        if (drag && !drag.on && S[drag.from] && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 8) {
+            drag.on = true;
+            hideTip();
+            closeCtx();
+            var s = S[drag.from];
+            ghost.className = 'ghost show';
+            ghost.innerHTML = icon(s.id) + (s.n > 1 ? '<span class="qty">x' + s.n + '</span>' : '');
+            sel = drag.from;
+            $('#qty').value = 1;
+            renderAll();
+        }
+        if (drag && drag.on) {
+            ghost.style.left = e.clientX + 'px';
+            ghost.style.top = e.clientY + 'px';
+            $$('.drop-ok, .drop-bad').forEach(function (el) { el.classList.remove('drop-ok', 'drop-bad'); });
+            var to = slotOf(document.elementFromPoint(e.clientX, e.clientY));
+            if (to >= 0 && to !== drag.from) {
+                slotEls(to).forEach(function (el) { el.classList.add(canPlace(to, S[drag.from].id) ? 'drop-ok' : 'drop-bad'); });
+            }
+            return;
+        }
+        if (tip.classList.contains('show')) place(tip, e.clientX, e.clientY, 18);
+        var h = slotOf(e.target);
+        if (h >= 0 && S[h]) showTip(h, e.clientX, e.clientY); else hideTip();
+    });
+
+    document.addEventListener('mouseup', function (e) {
+        if (!drag) return;
+        var d = drag;
+        drag = null;
+        if (!d.on) { select(d.from); return; }
+        endDrag();
+        var to = slotOf(document.elementFromPoint(e.clientX, e.clientY));
+        if (to >= 0) doMove(d.from, to, e.shiftKey ? getQty() : 0);
+        else renderAll();
+    });
+
+    window.addEventListener('blur', function () { if (drag && drag.on) { endDrag(); } drag = null; });
+    document.addEventListener('mouseleave', hideTip);
+
+    document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        var i = slotOf(e.target);
+        if (i < 0) closeCtx(); else openCtx(i, e.clientX, e.clientY);
+    });
+
+    document.addEventListener('dblclick', function (e) {
+        var i = slotOf(e.target);
+        if (i >= 0) use(i);
+    });
+
+    /* ---------- abrir / cerrar ---------- */
+    function setOpen(v) {
+        open = v;
+        if (v) shownAt = Date.now();
+        else { closeCtx(); hideTip(); drag = null; endDrag(); if (document.activeElement) document.activeElement.blur(); }
+        $('#app').classList.toggle('hidden', !v);
+    }
+
+    // clic en la zona vacia (fuera del cajon) = cerrar
+    $('#app').addEventListener('mousedown', function (e) {
+        if (e.button === 0 && (e.target === this || e.target.classList.contains('shade'))) setOpen(false);
+    });
+    $('#btnClose').onclick = function () { setOpen(false); };
+
+    /* ---------- teclado ---------- */
+    window.addEventListener('keydown', function (e) {
+        if (e.repeat) return;
+        var k = e.key, typing = e.target.tagName === 'INPUT';
+
+        if (!open) { if ((k === 'i' || k === 'I') && !typing) setOpen(true); return; }
+
+        if (k === 'Escape') {
+            if (typing && e.target.id === 'search' && e.target.value) { e.target.value = ''; search = ''; renderAll(); return; }
+            e.preventDefault();
+            if (ctxOpen()) closeCtx(); else setOpen(false);
+            return;
+        }
+        if (typing) return;
+        if (k === 'Backspace') { e.preventDefault(); setOpen(false); return; }
+        if (k === 'i' || k === 'I') { e.preventDefault(); if (Date.now() - shownAt > 400) setOpen(false); return; }
+        if (k >= '1' && k <= '9') { e.preventDefault(); if (S[k - 1]) use(k - 1); }
+    }, true);
+
+    /* ---------- botones del detalle ---------- */
+    $('#btnUse').onclick  = function () { if (sel >= 0) use(sel); };
+    $('#btnGive').onclick = function () { if (sel >= 0) give(sel, getQty()); };
+    $('#btnDrop').onclick = function () { if (sel >= 0) drop(sel, getQty()); };
+    $('#qMinus').onclick  = function () { setQty(getQty() - 1); };
+    $('#qPlus').onclick   = function () { setQty(getQty() + 1); };
+    $('#qMax').onclick    = function () { if (S[sel]) setQty(S[sel].n); };
+    $('#qty').onchange    = function () { setQty(getQty()); };
+    $('#search').oninput  = function (e) { search = e.target.value.trim().toLowerCase(); renderAll(); };
+
+    /* ---------- inicio (contenido de ejemplo) ---------- */
+    [[0, 19, 30], [1, 4, 1], [2, 16, 5], [3, 53, 2], [4, 65, 4], [5, 50, 1], [6, 66, 1], [7, 43, 25],
+     [RH, 21, 14], [LH, 3, 1], [BACK, 86, 1]].forEach(function (x) { S[x[0]] = { id: x[1], n: x[2] }; });
+
+    build();
+    renderAll();
+})();
+</script>
+</body>
+</html>
