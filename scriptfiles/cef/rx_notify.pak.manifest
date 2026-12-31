@@ -2,27 +2,27 @@
     "files": {
         "index.html": {
             "encrypted": true,
-            "modified": 13437439682,
+            "modified": 13443225452,
             "size": 985
         },
         "notis.ogg": {
             "encrypted": false,
-            "modified": 13437425318,
+            "modified": 13443225452,
             "size": 7267
         },
         "script.js": {
             "encrypted": true,
-            "modified": 13437433119,
+            "modified": 13443225452,
             "size": 12896
         },
         "style.css": {
             "encrypted": true,
-            "modified": 13437430941,
+            "modified": 13443225452,
             "size": 5842
         }
     },
     "pak": {
-        "hash": "cedf6116ca733e8220cd5c85c780ca3fb1297ce7f2d6ad0803afe1928bf3ada8",
+        "hash": "178e0b7d376121828db5020574a80fc54b73ea6f444d9ec67bc9fea7779610d3",
         "path": "rx_notify.pak",
         "size": 27563
     },

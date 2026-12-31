@@ -1,53 +1,222 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="es">
 <head>
-  <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ox_lib</title>
-  <style>
-    html, body, #root,
-    html *, body * {
-      color-scheme: normal !important;
-    }
-    html, body, #root {
-      background: transparent !important;
-      background-color: transparent !important;
-    }
+<meta charset="UTF-8">
+<title>ox</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#ff1a47;--bg:rgba(9,9,11,.96);--line:rgba(255,255,255,.09);--tx:#fafafa;--mut:#ababb5}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html{font-size:calc(100vh/67.5)}
+body{overflow:hidden;background:transparent;color:var(--tx);font:500 .95rem "Barlow Condensed","Arial Narrow",sans-serif}
+[hidden]{display:none!important}
+.plate{position:relative;background:var(--bg) repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px);box-shadow:inset 0 0 0 1px var(--line);filter:drop-shadow(0 .7rem 1.6rem rgba(0,0,0,.45));clip-path:polygon(0 0,calc(100% - .75rem) 0,100% .75rem,100% 100%,0 100%);animation:in .25s cubic-bezier(.16,1,.3,1)}
+.plate::before{content:"";position:absolute;left:0;top:0;width:2rem;height:2px;background:var(--a,var(--p))}
+@keyframes in{from{opacity:0;translate:0 .6rem}}
+h2{font-size:1.35rem;font-weight:700}
+.key{display:inline-block;min-width:1.5rem;padding:0 .35rem;margin-right:.35rem;text-align:center;border-radius:3px;background:linear-gradient(#2a2a31,#1e1e24);box-shadow:inset 0 -2px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.5);font-weight:700}
 
-    /*
-      The NUI page is an OVERLAY, not a document: it must never scroll.
+#notes{position:fixed;top:1.5rem;right:1.5rem;width:21rem;display:flex;flex-direction:column;gap:.55rem}
+.note{padding:.7rem 1rem .8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.note b{display:block;font-size:1.1rem;color:var(--a)}
+.note i{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--a);transform-origin:left;animation:drain linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
 
-      There was no overflow rule here at all, so anything reaching past
-      the viewport -- a tooltip, a notification stack, the radial menu --
-      gave the page scroll room. Any scrollIntoView() then dragged the
-      whole interface sideways, which is what made the list menu appear
-      to jump left when you moved between rows.
+#textui{position:fixed;left:1.5rem;top:50%;translate:0 -50%;max-width:22rem;padding:.6rem 1rem;font-size:1.1rem;white-space:pre-wrap}
+#progress{position:fixed;left:50%;bottom:6rem;translate:-50% 0;width:24rem;padding:.6rem 1rem .8rem}
+#progress .head{display:flex;justify-content:space-between;gap:1rem;font-size:1.1rem}
+.track{height:.45rem;margin-top:.4rem;background:rgba(255,255,255,.1)}
+#fill{height:100%;background:var(--p);transform-origin:left}
 
-      Pinned to the viewport as well, so a stray margin cannot push the
-      body taller than the screen and reintroduce it.
-    */
-    html, body, #root {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden !important;
-      overscroll-behavior: none;
-    }
-    /* Kill Mantine dark-mode body bg injection */
-    body[style*="background"] {
-      background: transparent !important;
-      background-color: transparent !important;
-    }
-  </style>
-  <script src="./bridge.js"></script>
-  <script type="module" src="./assets/index-CIQDG8fd.js"></script>
-  <link rel="stylesheet" href="./assets/index-Ce-a3gYh.css">
+#dlg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem}
+#dlg.list{justify-content:flex-end}
+#box{width:28rem;max-height:90vh;display:flex;flex-direction:column;gap:.75rem;padding:1.1rem 1.2rem}
+.list #box{width:26rem}
+.wide #box{width:38rem}
+#body{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut);font-size:1.05rem;tab-size:8}
+#input{height:2.25rem;padding:0 .75rem;border:1px solid var(--line);border-radius:3px;background:rgba(0,0,0,.3);color:var(--tx);font:600 1rem inherit;outline:0;user-select:text}
+#input:focus{border-color:var(--p)}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.75rem;min-height:2.3rem;align-items:center;padding:.35rem .75rem;margin-bottom:.25rem;background:rgba(255,255,255,.035);border-left:2px solid transparent;color:var(--tx);cursor:pointer}
+.row:hover{background:rgba(255,255,255,.07)}
+.row.on{border-left-color:var(--p);background:rgba(255,26,71,.16)}
+.row.th{cursor:default;background:none;color:var(--mut);min-height:0}
+#btns{display:flex;justify-content:flex-end;gap:.5rem}
+button{padding:.45rem 1.1rem;border:0;border-radius:3px;background:rgba(255,255,255,.08);color:var(--tx);font:700 1rem "Barlow Condensed","Arial Narrow",sans-serif;cursor:pointer}
+button.main{background:var(--p)}
+button:hover{filter:brightness(1.15)}
+</style>
 </head>
-
 <body>
-  <div id="root"></div>
-</body>
+<div id="notes"></div>
+<div id="textui" class="plate" hidden></div>
+<div id="progress" class="plate" hidden><div class="head"><span id="plabel"></span><span id="pct"></span></div><div class="track"><div id="fill"></div></div></div>
+<div id="dlg" hidden><div id="box" class="plate"><h2 id="title"></h2><div id="body"></div><input id="input" maxlength="127" autocomplete="off"><div id="btns"><button id="b1" class="main"></button><button id="b2"></button></div></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const emit = (...a) => { if (window.cef && window.cef.emit) window.cef.emit(...a); };
 
+// Pawn manda los bytes no ASCII como &#N; (Windows-1252)
+const cp1252 = new TextDecoder('windows-1252');
+const decode = s => String(s ?? '').replace(/&#(\d+);/g, (_, n) => cp1252.decode(new Uint8Array([+n])));
+
+// Escribe texto con colores {RRGGBB} y codigos ~n~ de GTA, sin interpretar HTML
+function paint(el, raw) {
+  el.textContent = '';
+  const parts = decode(raw).replace(/~n~/g, '\n').replace(/~[a-z]~/gi, '').split(/\{([0-9a-f]{6})\}/i);
+  parts.forEach((t, i) => {
+    if (i % 2 || !t) return;
+    const span = document.createElement('span');
+    if (i) span.style.color = '#' + parts[i - 1];
+    span.textContent = t;
+    el.appendChild(span);
+  });
+}
+
+/* Notificaciones */
+const TYPES = {
+  success: ['#22c55e', 'Listo'], open: ['#22c55e', 'Abierto'],
+  error: ['#ef4444', 'Error'], closed: ['#ef4444', 'Cerrado'], ambulance: ['#ef4444', 'Emergencia'],
+  warning: ['#f59e0b', 'Atención'], warn: ['#f59e0b', 'Atención']
+};
+function notify(title, text, type, duration) {
+  const [color, fallback] = TYPES[type] || ['#3b82f6', 'Aviso'];
+  const ms = duration > 0 ? duration : 4000;
+  const note = document.createElement('div');
+  note.className = 'note plate';
+  note.style.setProperty('--a', color);
+  const head = document.createElement('b'), msg = document.createElement('div'), bar = document.createElement('i');
+  paint(head, title || fallback);
+  paint(msg, text);
+  bar.style.animationDuration = ms + 'ms';
+  note.append(head, msg, bar);
+  $('notes').appendChild(note);
+  while ($('notes').children.length > 6) $('notes').firstChild.remove();
+  setTimeout(() => note.remove(), ms);
+}
+
+/* Text UI: "[R] Comprar" muestra la R como tecla */
+function textui(text) {
+  const el = $('textui');
+  el.hidden = !text;
+  if (!text) return;
+  const m = decode(text).match(/^\s*\[([^\]]{1,8})\]\s*([\s\S]*)$/);
+  paint(el, m ? m[2] : text);
+  if (m) {
+    const key = document.createElement('span');
+    key.className = 'key';
+    key.textContent = m[1];
+    el.prepend(key);
+  }
+}
+
+/* Progreso (solo visual) */
+let frame = 0;
+function progressCancel() { cancelAnimationFrame(frame); $('progress').hidden = true; }
+function progress(label, duration) {
+  progressCancel();
+  paint($('plabel'), label);
+  $('progress').hidden = false;
+  const start = performance.now();
+  (function step(now) {
+    const k = Math.min(1, Math.max(0, (now - start) / Math.max(1, duration)));
+    $('fill').style.transform = `scaleX(${k})`;
+    $('pct').textContent = Math.floor(k * 100) + '%';
+    if (k < 1) frame = requestAnimationFrame(step);
+    else $('progress').hidden = true;
+  })(start);
+}
+
+/* Dialogos */
+let cur = null, rows = [], sel = 0;
+function select(i) {
+  if (!rows.length) return;
+  sel = (i + rows.length) % rows.length;
+  rows.forEach((r, n) => r.classList.toggle('on', n === sel));
+  rows[sel].scrollIntoView({ block: 'nearest' });
+}
+function respond(response) {
+  if (!cur) return;
+  const { seq, style } = cur;
+  cur = null;
+  $('dlg').hidden = true;
+  const isList = style === 2 || style >= 4;
+  emit('dlg:response', seq, response, isList ? sel : -1, isList ? '' : $('input').value);
+}
+function makeRow(line, cls) {
+  const row = document.createElement('div');
+  row.className = cls;
+  line.split('\t').forEach(col => {
+    const cell = document.createElement('span');
+    paint(cell, col);
+    row.appendChild(cell);
+  });
+  $('body').appendChild(row);
+  return row;
+}
+function show(seq, style, title, body, b1, b2) {
+  cur = { seq, style };
+  rows = []; sel = 0;
+  const isList = style === 2 || style >= 4;
+  const hasInput = style === 1 || style === 3;
+  $('dlg').className = isList ? (style >= 4 ? 'list wide' : 'list') : '';
+  $('dlg').hidden = false;
+  paint($('title'), title);
+  $('body').textContent = '';
+  if (isList) {
+    const lines = String(body).split('\n');
+    if (lines.length > 1 && !lines[lines.length - 1]) lines.pop();
+    if (style === 5) makeRow(lines.shift() || '', 'row th');
+    rows = lines.map((line, i) => {
+      const row = makeRow(line, 'row');
+      row.onclick = () => select(i);
+      row.ondblclick = () => { select(i); respond(1); };
+      return row;
+    });
+    select(0);
+  } else paint($('body'), body);
+  $('body').scrollTop = 0;
+  $('input').hidden = !hasInput;
+  $('input').type = style === 3 ? 'password' : 'text';
+  $('input').value = '';
+  paint($('b1'), b1);
+  paint($('b2'), b2);
+  $('b2').hidden = !b2;
+  if (hasInput) setTimeout(() => $('input').focus(), 30);
+}
+$('b1').onclick = () => respond(1);
+$('b2').onclick = () => respond(0);
+
+// La tecla puede llegar por la pagina y por el servidor: se ignora el eco
+let last = { key: 0, from: '', at: 0 };
+function press(key, from) {
+  const now = performance.now();
+  if (key === last.key && from !== last.from && now - last.at < 250) return;
+  last = { key, from, at: now };
+  if (!cur) return;
+  if (key === 13) respond(1);
+  else if (key === 27) respond(0);
+  else if (key === 38) select(sel - 1);
+  else if (key === 40) select(sel + 1);
+}
+addEventListener('keydown', e => {
+  if (![13, 27, 38, 40].includes(e.keyCode) || !cur) return;
+  e.preventDefault();
+  if (!e.repeat || e.keyCode >= 38) press(e.keyCode, 'page');
+});
+
+/* window.cef puede aparecer unos ms despues de cargar */
+(function connect() {
+  const c = window.cef;
+  if (!c || !c.on) return setTimeout(connect, 50);
+  c.on('ox:notify', notify);
+  c.on('ox:textui', textui);
+  c.on('ox:progress', progress);
+  c.on('ox:progresscancel', progressCancel);
+  c.on('dlg:show', show);
+  c.on('dlg:hide', () => { cur = null; $('dlg').hidden = true; });
+  c.on('dlg:key', key => press(key, 'server'));
+  c.emit('dlg:ready');
+})();
+</script>
+</body>
 </html>

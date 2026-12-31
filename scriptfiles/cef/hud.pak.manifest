@@ -1,15 +1,30 @@
 {
     "files": {
+        "adapter.js": {
+            "encrypted": true,
+            "modified": 13443230819,
+            "size": 3513
+        },
+        "hud.css": {
+            "encrypted": true,
+            "modified": 13443230824,
+            "size": 5637
+        },
+        "hud.js": {
+            "encrypted": true,
+            "modified": 13443230827,
+            "size": 257120
+        },
         "index.html": {
             "encrypted": true,
-            "modified": 13443077220,
-            "size": 3800
+            "modified": 13443230830,
+            "size": 1125
         }
     },
     "pak": {
-        "hash": "8cdcac4b8516299b31ee5d839353d38cd99617bf00b734a7b188b38b30de479c",
+        "hash": "1de86b13b9e3437e26d042012d0dbbeca7ebc53373c4aefe9c90aa00dd4d2c34",
         "path": "hud.pak",
-        "size": 3964
+        "size": 267984
     },
     "version": 2
 }

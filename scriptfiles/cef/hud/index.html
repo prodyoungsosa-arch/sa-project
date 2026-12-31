@@ -1,64 +1,26 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><title>HUD</title><style>
-*{margin:0;padding:0;box-sizing:border-box;user-select:none}
-html{font-size:calc(100vh/67.5)}
-body{background:transparent;overflow:hidden;color:#eee;font-family:Bahnschrift,"Segoe UI",Arial,sans-serif;pointer-events:none;text-shadow:0 1px 3px #000}
-#hud{display:none}
-#bar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;gap:.15rem}
-.s{position:relative;width:4.4rem;height:4.4rem;background:rgba(20,20,22,.55);border:1px solid rgba(255,255,255,.08)}
-.s.held{border-color:#fff;background:rgba(255,255,255,.16)}
-.s i{position:absolute;right:.2rem;top:.2rem;font:700 .7rem/1 Arial;background:#eee;color:#111;text-shadow:none;padding:.1rem .25rem;font-style:normal}
-.s img,.s b.l{position:absolute;inset:.5rem;width:3.4rem;height:3.4rem;object-fit:contain}
-.s b.l{display:flex;align-items:center;justify-content:center;font-size:1.5rem}
-.s small{position:absolute;left:.25rem;bottom:.45rem;font-size:.65rem;font-weight:700}
-.s span{position:absolute;left:0;bottom:0;height:.25rem;background:#5fd99b}
-.s span.mid{background:#f2b84b}.s span.low{background:#ff5367}
-#st{position:fixed;right:1.5rem;bottom:1.4rem;display:flex;gap:.9rem;font-size:.95rem;font-weight:700;text-align:center}
-#st div small{display:block;font-size:.55rem;letter-spacing:.12rem;opacity:.75}
-.warn{color:#f2b84b}.bad{color:#ff5367}
-#car{position:fixed;left:2rem;bottom:13rem;font-weight:700;display:none}
-#car b{font-size:2.4rem}#car .f{width:9rem;height:.45rem;background:rgba(0,0,0,.5);margin-top:.2rem}
-#car .f span{display:block;height:100%;background:#eee}
-</style></head><body>
-<div id="hud"><div id="bar"></div><div id="st"></div>
-<div id="car"><b id="spd">0</b> km/h<div class="f"><span id="fuel"></span></div><small>COMBUSTIBLE</small></div></div>
-<script>
-(function () {
-    'use strict';
-    var IMG = 'https://gtastuff.namecdsl.xyz/thumbnails/';
-    function $(id) { return document.getElementById(id); }
-    function level(v) { return v <= 20 ? 'bad' : v <= 50 ? 'warn' : ''; }
-    function slot(s, i) {
-        var h = '<div class="s' + (s.length && s[4] ? ' held' : '') + '"><i>' + (i + 1) + '</i>';
-        if (s.length) {
-            h += '<img src="' + IMG + s[1] + '.png" data-l="' + s[0].charAt(0) + '">';
-            if (s[2] > 1) h += '<small>' + s[2] + '</small>';
-            h += '<span class="' + (s[3] <= 20 ? 'low' : s[3] <= 50 ? 'mid' : '') + '" style="width:' + s[3] + '%"></span>';
-        }
-        return h + '</div>';
-    }
-    document.addEventListener('error', function (e) {
-        if (e.target.tagName === 'IMG') e.target.outerHTML = '<b class="l">' + e.target.getAttribute('data-l') + '</b>';
-    }, true);
-    function stat(label, value, cls) { return '<div class="' + cls + '">' + value + '<small>' + label + '</small></div>'; }
-    function apply(json) {
-        var d = JSON.parse(json), t = d.st;
-        $('hud').style.display = d.v ? 'block' : 'none';
-        $('bar').innerHTML = d.s.map(slot).join('');
-        var h = '';
-        if (t[3] & 4) h += stat('ESTADO', 'INCONSCIENTE', 'bad');
-        if (t[3] & 1) h += stat('HERIDA', 'SANGRANDO', 'bad');
-        if (t[3] & 2) h += stat('HERIDA', 'PIERNA ROTA', 'warn');
-        h += stat('SALUD', t[0], level(t[0])) + stat('COMIDA', t[1], level(t[1])) + stat('AGUA', t[2], level(t[2]));
-        $('st').innerHTML = h;
-        $('car').style.display = t[4] >= 0 ? 'block' : 'none';
-        $('spd').textContent = t[4];
-        $('fuel').style.width = t[5] + '%';
-    }
-    var tries = 0;
-    (function connect() {
-        if (window.cef && window.cef.on) { window.cef.on('hud:state', apply); window.cef.emit('hud:ready'); }
-        else if (++tries < 100) setTimeout(connect, 50);
-    })();
-})();
-</script></body></html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>HUD</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+#hotbar{position:fixed;left:50%;bottom:1.6vh;translate:-50% 0;display:flex;gap:.6vh;z-index:11}
+#hotbar div{position:relative;width:6.4vh;height:6.4vh;background:rgba(19,19,22,.82);border:1px solid rgba(255,255,255,.08);border-radius:.4vh;font:700 1.3vh "Barlow Condensed",sans-serif;color:#fff}
+#hotbar div.held{border-color:#ff1744;background:rgba(255,23,68,.18)}
+#hotbar img{width:100%;height:100%;object-fit:contain;padding:.6vh}
+#hotbar b,#hotbar span{position:absolute;text-shadow:0 1px 3px #000}
+#hotbar b{left:.5vh;top:.2vh;color:#8e8e93}
+#hotbar span{right:.5vh;bottom:.3vh}
+#hotbar i{position:absolute;left:0;bottom:0;height:2px;background:#ff1744}
+#injury{position:fixed;left:50%;bottom:10vh;translate:-50% 0;font:700 1.9vh "Barlow Condensed",sans-serif;color:#ff4d6d;text-shadow:0 1px 4px #000}
+</style>
+<script src="adapter.js"></script>
+<script defer src="hud.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<div id="hotbar" hidden></div>
+<div id="injury"></div>
+</body>
+</html>
