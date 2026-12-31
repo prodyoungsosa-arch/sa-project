@@ -399,7 +399,7 @@ stock bool:Inv_RightHandIsWeapon(playerid)
 stock bool:Inv_CanUse(playerid)
 {
 	if (!Inv_HasChar(playerid)) return false;
-	if (GetPVarInt(playerid, "EstaCrack") == 1) return false;
+	if (GetPVarInt(playerid, "EstaCrack") == 1 || Dealer_IsBusy(playerid)) return false;
 	new PLAYER_STATE:state_ = GetPlayerState(playerid);
 	return (state_ == PLAYER_STATE_ONFOOT || state_ == PLAYER_STATE_DRIVER || state_ == PLAYER_STATE_PASSENGER);
 }
@@ -500,7 +500,7 @@ stock Inv_Toggle(playerid)
 // ---------------------------------------------------------------------
 stock bool:Inv_IsConsumable(item)
 {
-	return item == 49 || item == 53 || item == 65 || item == 66;
+	return item == 49 || item == 53 || item == 65 || item == 66 || (93 <= item <= 97);
 }
 
 stock Inv_Consume(playerid, slot)
@@ -515,10 +515,24 @@ stock Inv_Consume(playerid, slot)
 		case 49: SetPlayerSpecialAction(playerid, SPECIAL_ACTION_SMOKE_CIGGY);
 		case 53:
 		{
-			if (health >= 100.0) return Inv_Toast(playerid, "Ya tienes la vida completa.");
+			if (health >= 100.0 && !(g_iInjury[playerid] & INJ_BLEED)) return Inv_Toast(playerid, "Ya tienes la vida completa.");
 			SetPlayerHealth(playerid, health + 50.0 > 100.0 ? 100.0 : health + 50.0);
+			g_iInjury[playerid] &= ~INJ_BLEED;
 		}
-		case 65: SetPlayerHealth(playerid, health + 5.0 > 100.0 ? 100.0 : health + 5.0);
+		case 65: g_iThirst[playerid] = g_iThirst[playerid] > 15 ? g_iThirst[playerid] - 15 : 0;
+		case 93:
+		{
+			if (!(g_iInjury[playerid] & INJ_BLEED)) return Inv_Toast(playerid, "No estas sangrando.");
+			g_iInjury[playerid] &= ~INJ_BLEED;
+		}
+		case 94:
+		{
+			if (!(g_iInjury[playerid] & INJ_LEG)) return Inv_Toast(playerid, "No tienes nada roto.");
+			g_iInjury[playerid] &= ~INJ_LEG;
+		}
+		case 95: g_iPainkiller[playerid] = 120;
+		case 96: g_iThirst[playerid] = g_iThirst[playerid] > 40 ? g_iThirst[playerid] - 40 : 0;
+		case 97: g_iHunger[playerid] = g_iHunger[playerid] > 40 ? g_iHunger[playerid] - 40 : 0;
 		case 66:
 		{
 			if (armour >= float(amount)) return Inv_Toast(playerid, "Ya llevas un chaleco igual o mejor.");

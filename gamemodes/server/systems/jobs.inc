@@ -47,6 +47,16 @@ new const Float:g_fJobRoutes[JOB_COUNT][JOB_MAX_POINTS][3] =
 };
 new const g_iJobPoints[JOB_COUNT] = {0, 7, 6, 6, 7, 7};
 
+#define JOB_LAPS        (3)      // recorridos por jornada
+#define JOB_LOAD_TIME   (3000)
+#define JOB_REST        (60000)  // descanso entre jornadas
+
+new const g_iJobSkins[JOB_COUNT] = {0, 16, 133, 155, 253, 236};
+new g_iJobLap[MAX_PLAYERS];
+new g_iJobEarned[MAX_PLAYERS];
+new g_iJobLoadTimer[MAX_PLAYERS];
+new g_iJobEnded[MAX_PLAYERS];
+
 new g_iJobVehicle[MAX_PLAYERS];
 new g_iJobStops[MAX_PLAYERS];
 new g_iJobLeaveTimer[MAX_PLAYERS];
@@ -54,16 +64,12 @@ new bool:g_bWorking[MAX_PLAYERS];
 
 stock Jobs_Init()
 {
-	new label[96];
 	for (new i = 1; i < JOB_COUNT; i++)
 	{
-		format(label, sizeof label, "Empleo: %s\n/empleo para contratarte\n/trabajar para empezar", g_rgeJobs[i][JOB_szName]);
 		CreateDynamicPickup(1210, 1, g_rgeJobs[i][JOB_fX], g_rgeJobs[i][JOB_fY], g_rgeJobs[i][JOB_fZ]);
-		CreateDynamic3DTextLabel(label, COLOR_INFO, g_rgeJobs[i][JOB_fX], g_rgeJobs[i][JOB_fY], g_rgeJobs[i][JOB_fZ] + 0.5, 15.0);
 		CreateDynamicMapIcon(g_rgeJobs[i][JOB_fX], g_rgeJobs[i][JOB_fY], g_rgeJobs[i][JOB_fZ], 56, 0);
 	}
 	CreateDynamicPickup(1274, 1, g_fBankPos[0], g_fBankPos[1], g_fBankPos[2]);
-	CreateDynamic3DTextLabel("Banco\n/banco /depositar /retirar", COLOR_OK, g_fBankPos[0], g_fBankPos[1], g_fBankPos[2] + 0.5, 15.0);
 	CreateDynamicMapIcon(g_fBankPos[0], g_fBankPos[1], g_fBankPos[2], 52, 0);
 }
 
@@ -73,10 +79,28 @@ stock Jobs_KillLeaveTimer(playerid)
 	g_iJobLeaveTimer[playerid] = 0;
 }
 
+stock Job_Level(playerid)
+{
+	new level = g_iJobXP[playerid] / 20;
+	return level > 5 ? 5 : level;
+}
+
 stock Jobs_Stop(playerid)
 {
 	Jobs_KillLeaveTimer(playerid);
-	if (g_bWorking[playerid]) DisablePlayerCheckpoint(playerid);
+	if (g_iJobLoadTimer[playerid])
+	{
+		KillTimer(g_iJobLoadTimer[playerid]);
+		g_iJobLoadTimer[playerid] = 0;
+		Ox_ProgressCancel(playerid);
+		TogglePlayerControllable(playerid, true);
+	}
+	if (g_bWorking[playerid])
+	{
+		DisablePlayerCheckpoint(playerid);
+		SetPlayerSkin(playerid, CHAR_ACTIVE(playerid)[CHARACTER_iSkin]);
+		g_iJobEnded[playerid] = GetTickCount();
+	}
 	if (g_iJobVehicle[playerid]) DestroyVehicle(g_iJobVehicle[playerid]);
 	g_iJobVehicle[playerid] = 0;
 	g_bWorking[playerid] = false;
@@ -97,27 +121,51 @@ stock Jobs_NearPoint(playerid)
 
 stock Jobs_OnCheckpoint(playerid)
 {
-	if (!g_bWorking[playerid] || !IsPlaying(playerid)) return;
+	if (!g_bWorking[playerid] || !IsPlaying(playerid) || g_iJobLoadTimer[playerid]) return;
 	if (GetPlayerVehicleID(playerid) != g_iJobVehicle[playerid] || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
 	{
 		SendClientMessage(playerid, COLOR_ERROR, "Debes llegar conduciendo tu vehiculo de trabajo.");
 		return;
 	}
-	new job = g_iPlayerJob[playerid];
 	DisablePlayerCheckpoint(playerid);
 	PlayerPlaySound(playerid, 1057, 0.0, 0.0, 0.0);
-	if (++g_iJobStops[playerid] >= g_iJobPoints[job])
+	TogglePlayerControllable(playerid, false);
+	Ox_Progress(playerid, "Cargando / entregando...", JOB_LOAD_TIME);
+	g_iJobLoadTimer[playerid] = SetTimerEx("Jobs_OnLoaded", JOB_LOAD_TIME, false, "i", playerid);
+}
+
+forward Jobs_OnLoaded(playerid);
+public Jobs_OnLoaded(playerid)
+{
+	g_iJobLoadTimer[playerid] = 0;
+	if (!IsPlayerConnected(playerid) || !g_bWorking[playerid]) return 0;
+	TogglePlayerControllable(playerid, true);
+	new job = g_iPlayerJob[playerid], bonusPct = 100 + Job_Level(playerid) * 10;
+	g_iJobXP[playerid]++;
+	if (++g_iJobStops[playerid] < g_iJobPoints[job])
 	{
-		GiveCash(playerid, g_rgeJobs[job][JOB_iBonus]);
-		SendClientMessageEx(playerid, COLOR_OK, "Recorrido completo. Bono: +$%d. Usa /trabajar para otro.", g_rgeJobs[job][JOB_iBonus]);
-		Jobs_Stop(playerid);
-		Core_SaveExtra(playerid);
-		return;
+		g_iJobEarned[playerid] += g_rgeJobs[job][JOB_iPay] * bonusPct / 100;
+		SendClientMessageEx(playerid, COLOR_OK, "Recorrido %d/%d - parada %d/%d. Acumulado: $%d", g_iJobLap[playerid], JOB_LAPS, g_iJobStops[playerid], g_iJobPoints[job] - 1, g_iJobEarned[playerid]);
+		Jobs_ShowPoint(playerid);
+		return 1;
 	}
-	GiveCash(playerid, g_rgeJobs[job][JOB_iPay]);
-	SendClientMessageEx(playerid, COLOR_OK, "Parada %d/%d: +$%d", g_iJobStops[playerid], g_iJobPoints[job] - 1, g_rgeJobs[job][JOB_iPay]);
-	if (g_iJobStops[playerid] == g_iJobPoints[job] - 1) SendClientMessage(playerid, COLOR_INFO, "Vuelve a la base para cobrar el bono.");
-	Jobs_ShowPoint(playerid);
+	g_iJobEarned[playerid] += g_rgeJobs[job][JOB_iBonus] * bonusPct / 100;
+	if (g_iJobLap[playerid] < JOB_LAPS)
+	{
+		g_iJobLap[playerid]++;
+		g_iJobStops[playerid] = 0;
+		SendClientMessageEx(playerid, COLOR_INFO, "Comienza el recorrido %d de %d.", g_iJobLap[playerid], JOB_LAPS);
+		Jobs_ShowPoint(playerid);
+		return 1;
+	}
+	new Float:health, penalty;
+	GetVehicleHealth(g_iJobVehicle[playerid], health);
+	if (health < 700.0) penalty = g_iJobEarned[playerid] / 5;
+	GiveCash(playerid, g_iJobEarned[playerid] - penalty);
+	SendClientMessageEx(playerid, COLOR_OK, "Jornada completa: cobras $%d (descuento por danos: $%d). Nivel %d.", g_iJobEarned[playerid] - penalty, penalty, Job_Level(playerid));
+	Jobs_Stop(playerid);
+	Core_SaveExtra(playerid);
+	return 1;
 }
 
 forward Jobs_OnLeaveTimeout(playerid);
@@ -166,7 +214,7 @@ stock Jobs_OnVehicleDeath(vehicleid)
 CMD:empleos(playerid, params[])
 {
 	for (new i = 1; i < JOB_COUNT; i++)
-		SendClientMessageEx(playerid, COLOR_INFO, "%s: $%d por parada + $%d de bono (icono en el mapa)", g_rgeJobs[i][JOB_szName], g_rgeJobs[i][JOB_iPay], g_rgeJobs[i][JOB_iBonus]);
+		SendClientMessageEx(playerid, COLOR_INFO, "%s: $%d por parada + $%d por recorrido (jornada de 3)", g_rgeJobs[i][JOB_szName], g_rgeJobs[i][JOB_iPay], g_rgeJobs[i][JOB_iBonus]);
 	return 1;
 }
 
@@ -197,24 +245,32 @@ CMD:trabajar(playerid, params[])
 	new job = g_iPlayerJob[playerid];
 	if (!job) return SendClientMessage(playerid, COLOR_ERROR, "No tienes empleo.");
 	if (g_bWorking[playerid]) return SendClientMessage(playerid, COLOR_ERROR, "Ya estas trabajando. /terminar para cancelar.");
+	if (g_iJobEnded[playerid] && GetTickCount() - g_iJobEnded[playerid] < JOB_REST) return SendClientMessage(playerid, COLOR_ERROR, "Descansa un minuto antes de otra jornada.");
 	if (Jobs_NearPoint(playerid) != job || IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ERROR, "Ve a pie al punto de tu empleo.");
 	new vehicleid = CreateVehicle(g_rgeJobs[job][JOB_iVehicle], g_fJobSpawns[job][0], g_fJobSpawns[job][1], g_fJobSpawns[job][2], g_fJobSpawns[job][3], 1, 1, -1);
 	if (vehicleid == INVALID_VEHICLE_ID) return SendClientMessage(playerid, COLOR_ERROR, "No hay vehiculos disponibles.");
 	g_iJobVehicle[playerid] = vehicleid;
 	g_bWorking[playerid] = true;
 	g_iJobStops[playerid] = 0;
+	g_iJobLap[playerid] = 1;
+	g_iJobEarned[playerid] = 0;
+	g_fFuelUsed[vehicleid] = 0.0;
+	SetPlayerSkin(playerid, g_iJobSkins[job]);
 	SetVehicleParamsEx(vehicleid, true, false, false, false, false, false, false);
 	PutPlayerInVehicle(playerid, vehicleid, 0);
 	Jobs_ShowPoint(playerid);
-	SendClientMessage(playerid, COLOR_INFO, "Sigue las marcas rojas. /terminar para cancelar.");
+	SendClientMessage(playerid, COLOR_INFO, "Jornada de 3 recorridos: cobras al final. /terminar antes paga la mitad.");
 	return 1;
 }
 
 CMD:terminar(playerid, params[])
 {
 	if (!g_bWorking[playerid]) return SendClientMessage(playerid, COLOR_ERROR, "No estas trabajando.");
+	new half = g_iJobEarned[playerid] / 2;
 	Jobs_Stop(playerid);
-	SendClientMessage(playerid, COLOR_OK, "Terminaste de trabajar.");
+	if (half) GiveCash(playerid, half);
+	Core_SaveExtra(playerid);
+	SendClientMessageEx(playerid, COLOR_OK, "Cortaste la jornada. Cobras $%d.", half);
 	return 1;
 }
 
@@ -224,6 +280,7 @@ stock Vehicle_Toggle(playerid, bool:bLights)
 	if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_ERROR, "Tienes que estar conduciendo.");
 	new vehicleid = GetPlayerVehicleID(playerid), bool:engine, bool:lights, bool:alarm, bool:doors, bool:bonnet, bool:boot, bool:objective;
 	GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
+	if (!bLights && _:engine != 1 && g_fFuelUsed[vehicleid] >= 100.0) return SendClientMessage(playerid, COLOR_ERROR, "Sin combustible.");
 	// -1 (sin definir) cuenta como apagado
 	if (bLights) lights = (_:lights == 1) ? false : true;
 	else engine = (_:engine == 1) ? false : true;

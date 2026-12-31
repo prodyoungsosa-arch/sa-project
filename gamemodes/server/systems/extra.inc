@@ -121,3 +121,31 @@ CMD:pos(playerid, params[])
 	printf("[pos] %.4f, %.4f, %.4f, %.4f", x, y, z, a);
 	return 1;
 }
+
+#define DIALOG_TEST     (7102)
+
+// vista previa del diseno
+CMD:testdialogo(playerid, params[])
+{
+	ShowPlayerDialog(playerid, DIALOG_TEST, DIALOG_STYLE_TABLIST_HEADERS, "Interacci\243n / Nina",
+		"Opci\243n\tEstado\n[Guardar a tu mascota]\nSexo\tHembra\nHambre\t{8FBF7F}100,0%\nSed\t{8FBF7F}98,8%\nFelicidad\t{8FBF7F}71,0%\nAcariciar\nEnse\241ar muertito\t{D6C96B}0,0%\n{D9706B}[Deshacerte de tu mascota]",
+		"Elegir", "Cerrar");
+	return 1;
+}
+
+// vista previa de las notificaciones, el texto lateral y la barra de progreso
+CMD:testox(playerid, params[])
+{
+	Ox_Notify(playerid, "Banco", "Depositaste $500", "success");
+	Ox_TextUI(playerid, "[R] Comprar");
+	Ox_Progress(playerid, "Cargando...", 4000);
+	SetTimerEx("Ox_TestEnd", 6000, false, "i", playerid);
+	return 1;
+}
+
+forward Ox_TestEnd(playerid);
+public Ox_TestEnd(playerid)
+{
+	if (IsPlayerConnected(playerid)) Ox_HideTextUI(playerid);
+	return 1;
+}

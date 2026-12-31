@@ -93,7 +93,7 @@ stock Database_Migrate()
         format(szName, sizeof szName, "Pocket_Amount_%d", p);
         Database_AddColumn(szName, "INT NOT NULL DEFAULT 0");
     }
-    static const szColumns[][] = {"right_hand", "right_hand_amount", "left_hand", "left_hand_amount", "back", "back_amount", "job", "pay_minutes"};
+    static const szColumns[][] = {"right_hand", "right_hand_amount", "left_hand", "left_hand_amount", "back", "back_amount", "job", "pay_minutes", "injury", "hunger", "thirst", "faction", "faction_rank", "job_xp", "jail_secs", "wanted"};
     for (new i; i < sizeof szColumns; i++) Database_AddColumn(szColumns[i], "INT NOT NULL DEFAULT 0");
 }
 

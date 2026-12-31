@@ -147,7 +147,12 @@ new g_rgeInventoryData[][E_INVENTORY_DATA] =
     {89, "Arenque", 19630, 0, 1, true, 10, 20},
     {90, "Besugo", 19630, 0, 1, true, 10, 20},
     {91, "Sargo", 19630, 0, 1, true, 10, 20},
-    {92, "Cana de pescar", 18632, 0, 1, true, 20, 100}
+    {92, "Cana de pescar", 18632, 0, 1, true, 20, 100},
+    {93, "Venda", 11747, 0, 1, true, 1, 10},
+    {94, "Ferula", 11736, 0, 1, true, 1, 3},
+    {95, "Analgesico", 2709, 0, 1, true, 1, 10},
+    {96, "Agua", 1484, 0, 1, true, 1, 6},
+    {97, "Sandwich", 2703, 0, 1, true, 1, 6}
 };
 
 #define INV_BROWSER_ID      (4000)                                  // id de browser que no uses en otra UI

@@ -176,7 +176,7 @@ stock Character_Save(playerid)
 
 	mysql_format(g_hMySQL, szQuery, sizeof szQuery,
 		"UPDATE `characters` SET `skin` = %d, `money` = %d, `bank` = %d, `health` = %f, `armour` = %f, `pos_x` = %f, `pos_y` = %f, `pos_z` = %f, `angle` = %f, `interior` = %d, `world` = %d, `last_played` = NOW() WHERE `id` = %d",
-		GetPlayerSkin(playerid), GetPlayerMoney(playerid), g_rgeCharacterData[playerid][iSlot][CHARACTER_iBank],
+		g_rgeCharacterData[playerid][iSlot][CHARACTER_iSkin], GetPlayerMoney(playerid), g_rgeCharacterData[playerid][iSlot][CHARACTER_iBank],
 		fHealth, fArmour, fX, fY, fZ, fAngle, GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid),
 		g_rgeCharacterData[playerid][iSlot][CHARACTER_iId]);
 	mysql_tquery(g_hMySQL, szQuery);

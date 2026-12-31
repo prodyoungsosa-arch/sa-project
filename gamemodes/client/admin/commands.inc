@@ -164,7 +164,7 @@ CMD:darobjeto(playerid, params[])
 
 CMD:setadmin(playerid, params[])
 {
-	if (ADMIN_LEVEL(playerid) < 4) return SendClientMessage(playerid, COLOR_ERROR, "No tienes permiso.");
+	if (ADMIN_LEVEL(playerid) < 4 && !IsPlayerAdmin(playerid)) return SendClientMessage(playerid, COLOR_ERROR, "No tienes permiso.");
 	new target, level;
 	if (sscanf(params, "ud", target, level) || level < 0 || level > 4) return SendClientMessage(playerid, COLOR_ERROR, "Uso: /setadmin [ID] [0-4]");
 	REQUIRE_TARGET(target);

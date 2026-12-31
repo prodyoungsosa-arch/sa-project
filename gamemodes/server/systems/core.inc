@@ -44,9 +44,10 @@ stock SendNearby(playerid, Float:range, color, const text[])
 stock Core_SaveExtra(playerid)
 {
 	if (!g_bDataLoaded[playerid] || !Inv_HasChar(playerid)) return;
-	new query[160];
-	mysql_format(g_hMySQL, query, sizeof query, "UPDATE `characters` SET `job` = %d, `pay_minutes` = %d, `money` = %d, `bank` = %d WHERE `id` = %d",
-		g_iPlayerJob[playerid], g_iPayMinutes[playerid], GetPlayerMoney(playerid), CHAR_ACTIVE(playerid)[CHARACTER_iBank], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
+	new query[400];
+	mysql_format(g_hMySQL, query, sizeof query, "UPDATE `characters` SET `job`=%d, `pay_minutes`=%d, `money`=%d, `bank`=%d, `injury`=%d, `hunger`=%d, `thirst`=%d, `faction`=%d, `faction_rank`=%d, `job_xp`=%d, `jail_secs`=%d, `wanted`=%d WHERE `id`=%d",
+		g_iPlayerJob[playerid], g_iPayMinutes[playerid], GetPlayerMoney(playerid), CHAR_ACTIVE(playerid)[CHARACTER_iBank], g_iInjury[playerid], g_iHunger[playerid], g_iThirst[playerid],
+		g_iFaction[playerid], g_iRank[playerid], g_iJobXP[playerid], g_iJail[playerid], g_iWanted[playerid], CHAR_ACTIVE(playerid)[CHARACTER_iId]);
 	mysql_tquery(g_hMySQL, query);
 }
 
@@ -59,7 +60,21 @@ public Core_OnExtraLoaded(playerid, iCharId)
 	if (!rows) return 0;
 	cache_get_value_name_int(0, "job", g_iPlayerJob[playerid]);
 	cache_get_value_name_int(0, "pay_minutes", g_iPayMinutes[playerid]);
+	cache_get_value_name_int(0, "injury", g_iInjury[playerid]);
+	cache_get_value_name_int(0, "hunger", g_iHunger[playerid]);
+	cache_get_value_name_int(0, "thirst", g_iThirst[playerid]);
+	cache_get_value_name_int(0, "faction", g_iFaction[playerid]);
+	cache_get_value_name_int(0, "faction_rank", g_iRank[playerid]);
+	cache_get_value_name_int(0, "job_xp", g_iJobXP[playerid]);
+	cache_get_value_name_int(0, "jail_secs", g_iJail[playerid]);
+	cache_get_value_name_int(0, "wanted", g_iWanted[playerid]);
+	if (!(0 <= g_iFaction[playerid] <= 4)) g_iFaction[playerid] = 0;
 	g_bDataLoaded[playerid] = true;
+	Garage_Load(playerid);
+	SetPlayerWantedLevel(playerid, g_iWanted[playerid]);
+	// desconectarse no sirve para escapar de la carcel ni de las heridas
+	if (g_iJail[playerid]) Jail_Apply(playerid);
+	else if (g_iInjury[playerid] & INJ_DOWN) Health_SetDown(playerid);
 	return 1;
 }
 
@@ -71,14 +86,23 @@ stock Core_OnSpawn(playerid)
 	GetPlayerPos(playerid, x, y, z);
 	if (!GetPlayerInterior(playerid) && z < -5.0)
 		SetPlayerPos(playerid, g_rgfCharSpawn[0], g_rgfCharSpawn[1], g_rgfCharSpawn[2]);
-	// reaplica lo que se lleva en las manos (al entrar y al reaparecer)
-	Inv_ApplyHand(playerid, INV_SLOT_RHAND);
-	Inv_ApplyHand(playerid, INV_SLOT_LHAND);
 	if (!g_bDataLoaded[playerid])
 	{
-		new query[128];
-		mysql_format(g_hMySQL, query, sizeof query, "SELECT `job`, `pay_minutes` FROM `characters` WHERE `id` = %d", CHAR_ACTIVE(playerid)[CHARACTER_iId]);
+		Inv_ApplyHand(playerid, INV_SLOT_RHAND);
+		Inv_ApplyHand(playerid, INV_SLOT_LHAND);
+		Inv_ApplyHand(playerid, INV_SLOT_BACK);
+		new query[256];
+		mysql_format(g_hMySQL, query, sizeof query, "SELECT * FROM `characters` WHERE `id` = %d", CHAR_ACTIVE(playerid)[CHARACTER_iId]);
 		mysql_tquery(g_hMySQL, query, "Core_OnExtraLoaded", "ii", playerid, CHAR_ACTIVE(playerid)[CHARACTER_iId]);
+		return;
+	}
+	if (g_iJail[playerid]) Jail_Apply(playerid);
+	else if (g_iInjury[playerid] & INJ_DOWN) Health_SetDown(playerid);
+	else
+	{
+		Inv_ApplyHand(playerid, INV_SLOT_RHAND);
+		Inv_ApplyHand(playerid, INV_SLOT_LHAND);
+		Inv_ApplyHand(playerid, INV_SLOT_BACK);
 	}
 }
 
@@ -101,9 +125,24 @@ public Core_OnMinute()
 // bloquea todos los comandos hasta estar dentro del juego con un personaje
 public OnPlayerCommandReceived(playerid, cmd[], params[], flags)
 {
-	if (IsPlaying(playerid)) return 1;
-	SendClientMessage(playerid, COLOR_ERROR, "Primero inicia sesion y entra con tu personaje.");
-	return 0;
+	if (!IsPlaying(playerid))
+	{
+		SendClientMessage(playerid, COLOR_ERROR, "Primero inicia sesion y entra con tu personaje.");
+		return 0;
+	}
+	if (Dealer_IsBusy(playerid))
+	{
+		SendClientMessage(playerid, COLOR_ERROR, "Sal primero del concesionario.");
+		return 0;
+	}
+	if ((g_iInjury[playerid] & INJ_DOWN) || g_bCuffed[playerid] || g_iJail[playerid])
+	{
+		static const allowed[][] = {"b", "me", "do", "s", "hospital", "reporte", "mp", "ayuda", "stats", "admins"};
+		for (new i; i < sizeof allowed; i++) if (!strcmp(cmd, allowed[i], true)) return 1;
+		SendClientMessage(playerid, COLOR_ERROR, "No puedes hacer eso ahora.");
+		return 0;
+	}
+	return 1;
 }
 
 // result -1 = el comando no existe
