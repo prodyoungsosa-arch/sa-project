@@ -8,14 +8,14 @@ new g_szKazeVeh[MAX_PLAYERS][128];
 stock Hud_WeaponName(weapon, dest[], size)
 {
 	static const names[47][20] = {
-		"", "MANOPLA", "GOLFCLUB", "NIGHTSTICK", "NAVAJA", "BATE", "", "PALO DE BILLAR", "", "",
-		"", "", "", "", "", "", "GRANADA", "GRANADA DE HUMO", "MOLOTOV", "",
-		"", "", "PISTOLA", "PISTOLA SILENCIADA", "PISTOLA PESADA", "ESCOPETA DE CORREDERA", "ESCOPETA RECORTADA", "ESCOPETA DE ASALTO", "MICRO SUBFUSIL", "SUBFUSIL",
-		"RIFLE DE ASALTO", "CARABINA", "PISTOLA AUTOMATICA", "MOSQUETE", "RIFLE DE CAZA", "RPG", "HOMINGLAUNCHER", "", "MINIGUN", "STICKYBOMB",
-		"", "", "EXTINTOR", "", "", "", "PARACAIDAS"
+		"", "KNUCKLE", "GOLFCLUB", "NIGHTSTICK", "KNIFE", "BAT", "", "POOLCUE", "", "",
+		"", "", "", "", "", "", "GRENADE", "SMOKEGRENADE", "MOLOTOV", "",
+		"", "", "PISTOL", "SNSPISTOL", "HEAVYPISTOL", "PUMPSHOTGUN", "SAWNOFFSHOTGUN", "ASSAULTSHOTGUN", "MICROSMG", "SMG",
+		"ASSAULTRIFLE", "CARBINERIFLE", "MACHINEPISTOL", "MUSKET", "SNIPERRIFLE", "RPG", "HOMINGLAUNCHER", "", "MINIGUN", "STICKYBOMB",
+		"", "", "FIREEXTINGUISHER", "", "", "", "PARACHUTE"
 	};
 	dest[0] = EOS;
-	if (0 < weapon < sizeof names && names[weapon][0]) format(dest, size, "%s", names[weapon]);
+	if (0 < weapon < sizeof names && names[weapon][0]) format(dest, size, "WEAPON_%s", names[weapon]);
 }
 
 stock Hud_VehicleType(model, dest[], size)
