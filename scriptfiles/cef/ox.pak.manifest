@@ -1,0 +1,75 @@
+{
+    "files": {
+        "assets/index-CIQDG8fd.js": {
+            "encrypted": true,
+            "modified": 13443176979,
+            "size": 2511719
+        },
+        "assets/index-Ce-a3gYh.css": {
+            "encrypted": true,
+            "modified": 13443176979,
+            "size": 15624
+        },
+        "assets/paper-C9QWS6vA.png": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 120990
+        },
+        "bridge.js": {
+            "encrypted": true,
+            "modified": 13443177066,
+            "size": 7796
+        },
+        "fonts/Roboto-Black.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 147424
+        },
+        "fonts/Roboto-Bold.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 146768
+        },
+        "fonts/Roboto-Medium.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 146132
+        },
+        "fonts/Roboto-Regular.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 146004
+        },
+        "fonts/Roboto-SemiBold.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 146760
+        },
+        "fonts/RobotoMono-Bold.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 87392
+        },
+        "fonts/RobotoMono-Medium.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 87172
+        },
+        "fonts/RobotoMono-Regular.ttf": {
+            "encrypted": false,
+            "modified": 13443176979,
+            "size": 87236
+        },
+        "index.html": {
+            "encrypted": true,
+            "modified": 13443177012,
+            "size": 1524
+        }
+    },
+    "pak": {
+        "hash": "ecce2b7500ac5003480531d7f3187b9a3f7a66b6b8ca3064fd25be335bfcd843",
+        "path": "ox.pak",
+        "size": 3654518
+    },
+    "version": 2
+}

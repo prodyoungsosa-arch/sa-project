@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:100vw;height:100vh;overflow:hidden;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font:600 15px "Segoe UI",Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+#title{font-size:18px}
+#sub{font-size:18px;color:#e5484d}
+#act{display:none;align-items:center;gap:4px}
+#key{min-width:24px;height:24px;padding:0 6px;background:#d6365a;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:800;text-shadow:none}
+#txt{background:rgba(10,10,12,.82);height:24px;padding:0 9px;border-radius:3px;display:flex;align-items:center}
+</style></head><body>
+<div id="sub"></div><div id="title"></div><div id="act"><span id="key"></span><span id="txt"></span></div>
+<script>
+function $(i){return document.getElementById(i)}
+function dec(s){s=String(s).replace(/&#(\d+);/g,function(_,n){return String.fromCharCode(+n)});try{return decodeURIComponent(escape(s))}catch(e){return s}}
+function set(sub,title,key,text,color){
+    $('sub').textContent=dec(sub);$('title').textContent=dec(title);$('title').style.color=color?'#'+color:'#fff';
+    $('key').textContent=key;$('txt').textContent=dec(text);$('act').style.display=text?'flex':'none';
+}
+var n=0;(function c(){if(window.cef&&window.cef.on){window.cef.on('tag:set',set);window.cef.emit('tag:ready')}else if(++n<100)setTimeout(c,50)})();
+</script></body></html>

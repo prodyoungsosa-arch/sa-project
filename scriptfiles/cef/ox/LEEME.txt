@@ -1,0 +1,3 @@
+Interfaz web de ox_lib 3.39.0 (https://github.com/overextended/ox_lib), LGPL-3.0 o superior,
+Copyright (c) Linden. Se usa la version compilada sin modificar (assets/, fonts/).
+bridge.js e index.html la adaptan a omp-cef / open.mp.

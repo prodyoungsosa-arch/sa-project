@@ -1,0 +1,15 @@
+{
+    "files": {
+        "index.html": {
+            "encrypted": true,
+            "modified": 13443175736,
+            "size": 8200
+        }
+    },
+    "pak": {
+        "hash": "6763232cc7d1d07e962a90e94c55288f49cbcea40cbc5ee8beda06213299876f",
+        "path": "dealer.pak",
+        "size": 8364
+    },
+    "version": 2
+}

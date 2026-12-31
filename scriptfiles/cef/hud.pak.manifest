@@ -1,0 +1,15 @@
+{
+    "files": {
+        "index.html": {
+            "encrypted": true,
+            "modified": 13443077220,
+            "size": 3800
+        }
+    },
+    "pak": {
+        "hash": "8cdcac4b8516299b31ee5d839353d38cd99617bf00b734a7b188b38b30de479c",
+        "path": "hud.pak",
+        "size": 3964
+    },
+    "version": 2
+}

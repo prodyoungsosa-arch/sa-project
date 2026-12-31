@@ -675,7 +675,7 @@ kbd {
         if (id === 65 || id === 67) { c = 'Bebida'; }
         if (id === 66) { c = 'Armadura'; q = 'rare'; u = 'puntos'; }
         ITEMS[id] = { n: r[2], m: r[3], c: c, r: q, u: u, big: r[4] !== 1, s: r[5], wear: !!r[6], split: !!r[7], w: !!r[8],
-                      use: id === 49 || id === 53 || id === 65 || id === 66, d: c + '.' };
+                      use: id === 49 || id === 53 || id === 65 || id === 66 || (id >= 93 && id <= 97), d: c + '.' };
     }
 
     var S = [];                       // contenido de cada slot: { id, n } o null

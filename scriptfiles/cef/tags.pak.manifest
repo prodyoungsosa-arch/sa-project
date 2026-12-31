@@ -1,0 +1,15 @@
+{
+    "files": {
+        "index.html": {
+            "encrypted": true,
+            "modified": 13443160181,
+            "size": 1530
+        }
+    },
+    "pak": {
+        "hash": "723ea6021e27d688b3055a7daf80506def9431c8938ae813fb434cca7d0c62ae",
+        "path": "tags.pak",
+        "size": 1692
+    },
+    "version": 2
+}
