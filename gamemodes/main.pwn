@@ -50,6 +50,7 @@
 #include "server/systems/dealer.inc"
 #include "server/systems/tags.inc"
 #include "server/systems/extra.inc"
+#include "server/systems/hud_kaze.inc"
 
 // Commands
 #include "client/character/commands.inc"
@@ -272,7 +273,7 @@ forward Core_OnHud();
 public Core_OnHud()
 {
     for (new i; i < MAX_PLAYERS; i++)
-        if (IsPlayerConnected(i) && !IsPlayerNPC(i)) Hud_Update(i);
+        if (IsPlayerConnected(i) && !IsPlayerNPC(i)) { Hud_Kaze(i); Hud_Update(i); }
     return 1;
 }
 
